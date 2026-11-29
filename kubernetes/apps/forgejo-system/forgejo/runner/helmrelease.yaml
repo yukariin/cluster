@@ -92,6 +92,13 @@ spec:
         globalMounts:
           - path: /etc/runner-secret
             readOnly: true
+      cache:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 5Gi
+        storageClass: ceph-block
+        globalMounts:
+          - path: /data/cache
       tmpfs:
         type: emptyDir
         globalMounts:
