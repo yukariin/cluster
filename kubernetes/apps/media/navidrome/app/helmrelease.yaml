@@ -25,7 +25,7 @@ spec:
               # renovate: datasource=github-releases depName=navidrome/apple-music-plugin
               APPLE_MUSIC_PLUGIN_VERSION: v0.2.0
               # renovate: datasource=github-releases depName=kgarner7/navidrome-listenbrainz-daily-playlist
-              LISTENBRAINZ_PLUGIN_VERSION: v6.0.0
+              LISTENBRAINZ_PLUGIN_VERSION: v6.0.1
               # renovate: datasource=github-releases depName=NeptuneHub/AudioMuse-AI-NV-plugin
               AUDIOMUSEAI_PLUGIN_VERSION: v8
             command:
