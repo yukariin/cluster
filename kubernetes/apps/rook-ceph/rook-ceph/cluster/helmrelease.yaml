@@ -28,9 +28,17 @@ spec:
     monitoring:
       enabled: true
       createPrometheusRules: true
+      prometheusRuleOverrides:
+        # The five-day forecast repeatedly fired on /var. Node and Ceph monitor disk alerts cover low space.
+        CephNodeDiskspaceWarning:
+          disabled: true
 
     toolbox:
       enabled: true
+      resources:
+        requests:
+          # The toolbox peaked at 5 MiB over 30 days ending 2026-12-01.
+          memory: 32Mi
 
     route:
       dashboard:
@@ -49,6 +57,9 @@ spec:
           bdev_async_discard_threads: "1" # quote
           osd_class_update_on_start: "false" # quote
           device_failure_prediction_mode: local # requires mgr module
+        mon:
+          # The debug default flooded VictoriaLogs with PG map and audit messages.
+          mon_cluster_log_level: info
         osd:
           osd_scrub_begin_hour: "1" # restrict scrubs to 01:00-07:00 UTC — prevents deep scrub I/O from spiking etcd WAL fsync during day
           osd_scrub_end_hour: "7"
@@ -197,7 +208,8 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 1Gi
+                # The MDS peaked at 73 MiB over 30 days ending 2026-12-01.
+                memory: 256Mi
               limits:
                 memory: 4Gi
         storageClass:
