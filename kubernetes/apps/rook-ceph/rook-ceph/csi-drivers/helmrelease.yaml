@@ -17,6 +17,9 @@ spec:
           name: rook-csi-operator-image-set-configmap
         clusterName: rook-ceph
         enableMetadata: true
+        log: &csiLog
+          rotation:
+            enabled: false # The Ceph CSI image does not ship logrotate.
         controllerPlugin: &cp
           hostNetwork: true # same as Cluster's network.provider
           replicas: 2
@@ -27,21 +30,42 @@ spec:
           priorityClassName: system-node-critical
 
     drivers:
-      cephfs:
-        enabled: true
-        name: rook-ceph.cephfs.csi.ceph.com
-        snapshotPolicy: volumeGroupSnapshot
-        kernelMountOptions:
-          ms_mode: prefer-crc
-        controllerPlugin: *cp
-        nodePlugin: *np
-
       rbd:
         enabled: true
         name: rook-ceph.rbd.csi.ceph.com
         snapshotPolicy: volumeSnapshot
-        controllerPlugin: *cp
-        nodePlugin: *np
+        log: *csiLog
+        controllerPlugin:
+          <<: *cp
+          resources: &controllerResources
+            attacher: &controllerSidecar
+              requests: {cpu: 10m, memory: 96Mi}
+            provisioner: *controllerSidecar
+            resizer: *controllerSidecar
+            snapshotter: *controllerSidecar
+            plugin:
+              requests: {cpu: 50m, memory: 96Mi}
+        nodePlugin:
+          <<: *np
+          resources: &nodeResources
+            registrar:
+              requests: {cpu: 10m, memory: 32Mi}
+            plugin:
+              requests: {cpu: 100m, memory: 192Mi}
+
+      cephfs:
+        enabled: true
+        name: rook-ceph.cephfs.csi.ceph.com
+        snapshotPolicy: volumeGroupSnapshot
+        log: *csiLog
+        kernelMountOptions:
+          ms_mode: prefer-crc
+        controllerPlugin:
+          <<: *cp
+          resources: *controllerResources
+        nodePlugin:
+          <<: *np
+          resources: *nodeResources
 
       nfs:
         enabled: false
