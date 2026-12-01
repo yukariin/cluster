@@ -37,6 +37,8 @@ spec:
         [FILTER]
           name kubernetes
           match kubernetes.*
+          # Ceph OSD Pod metadata exceeds the default 32k buffer.
+          buffer_size 128k
           merge_log on
           kube_tag_prefix kubernetes.var.log.containers.
           k8s-logging.parser on
