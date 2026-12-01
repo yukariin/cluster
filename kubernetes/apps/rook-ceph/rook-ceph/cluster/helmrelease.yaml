@@ -67,6 +67,9 @@ spec:
         wipeDevicesFromOtherClusters: true
       crashCollector:
         disable: false
+      logCollector:
+        # VictoriaLogs receives container logs from all OSDs with Kubernetes metadata.
+        enabled: false
       csi:
         readAffinity:
           enabled: true
