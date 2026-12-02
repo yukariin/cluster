@@ -18,6 +18,10 @@ spec:
     - apiVersion: ceph.rook.io/v1
       kind: CephCluster
       expr: status.ceph.health == 'HEALTH_OK'
+    - apiVersion: miroir.home-operations.com/v1alpha1
+      kind: MiroirVolume
+      description: Miroir volumes are ready and their data replicas are synchronized
+      expr: has(status.phase) && status.phase == "Ready"
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
       expr: status.conditions.exists(c, c.type == "Ready" && c.status == "True")
