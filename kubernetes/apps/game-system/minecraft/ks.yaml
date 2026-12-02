@@ -49,7 +49,7 @@ spec:
   #   name: &app paper
   # spec:
   #   components:
-  #     - ../../../../components/kopiur
+  #     - ../../../../components/kopiur-miroir
   #   dependsOn:
   #     - name: mc-router
   #     - name: rook-ceph-cluster
@@ -76,7 +76,7 @@ spec:
   #   name: &app startech
   # spec:
   #   components:
-  #     - ../../../../components/kopiur
+  #     - ../../../../components/kopiur-miroir
   #   dependsOn:
   #     - name: mc-router
   #     - name: rook-ceph-cluster
