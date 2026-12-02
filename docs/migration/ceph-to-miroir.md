@@ -15,7 +15,7 @@ Keep the OS drives and the Kubernetes cluster intact.
 | Backend | LVM-thin on each existing data NVMe |
 | Pool | `default`, on `/dev/disk/by-partlabel/r-miroir` |
 | Local StorageClass | `miroir-local`, replicas `1`, for CNPG and disposable caches |
-| Replicated StorageClass | `miroir-replicated`, replicas `3`, quorum `freeze` |
+| Replicated StorageClass | `miroir-replicated`, replicas `2`, quorum `last-man-standing` |
 | Filesystem | ext4, matching the existing application volumes |
 | Binding / expansion | `WaitForFirstConsumer` / enabled for both classes |
 | SnapshotClass | `miroir-snap`, driver `miroir.home-operations.com` |
@@ -23,11 +23,12 @@ Keep the OS drives and the Kubernetes cluster intact.
 | Backup staging | `miroir-local` in the same pool as the source |
 | Automatic replica movement | Leave auto-diskful and auto-eviction disabled initially |
 
-Three replicated copies are the proposed starting policy because that preserves
-the current Ceph copy count. Two copies plus a diskless witness is a valid
-alternative, but choose it before creating production PVCs; do not silently
-reduce redundancy as part of the migration. The two classes share the same thin
-pool, so local and replicated volumes share its capacity and disk failure domain.
+Use two data copies for replicated volumes. With `last-man-standing`, a
+surviving copy stays writable when its peer is unavailable. If both copies are
+written during a network partition, DRBD leaves them disconnected on reconnect
+and requires an operator to resolve the split-brain. The two classes share the
+same thin pool, so local and replicated volumes share its capacity and disk
+failure domain.
 
 Keep CNPG's final instance count at two. Temporarily use three instances during
 its storage migration to avoid deliberately running a single PostgreSQL instance
@@ -66,8 +67,8 @@ the smallest OSD limits every three-copy pool. Check actual per-OSD usage,
 snapshots, expected growth and Ceph fullness thresholds before each rebuild;
 requested PVC size alone is neither current usage nor a capacity reservation.
 
-The miroir pool is much larger than the current application requests even with
-three copies. Budget temporary restores, snapshots, a third CNPG instance and
+The miroir pool is much larger than the current application requests with
+two copies. Budget temporary restores, snapshots, a third CNPG instance and
 thin-pool metadata as well. Start with conservative admission settings, preferably
 `overcommitRatio: 1` and `freeSpaceRatio: 1`, and monitor physical data and metadata
 usage; these settings do not prevent existing thin volumes from growing.
@@ -270,16 +271,18 @@ also require every existing miroir volume to be Ready; after each return, wait
 for all affected DRBD legs to become UpToDate. Membership must follow verified
 partition creation, never precede it.
 
-After all three pools are ready, test `miroir-replicated` with three replicas:
+After all three pools are ready, test `miroir-replicated` with two replicas and
+`last-man-standing`:
 
 - Provision, write/read, consumer rescheduling, expansion and snapshot/restore.
 - Perform a Kopiur backup to the NAS and restore into a new miroir PVC. Check
   permissions and contents, not merely Bound/Ready status.
 - Configure snapshot backup staging on `miroir-local` in the same pool and
   confirm it does not create a second replicated application-sized volume.
-- Exercise one planned node drain/reboot with a disposable replicated workload.
-  Confirm remaining nodes serve data and recovery finishes before touching any
-  other node. Local test volumes on that node may be unavailable while it is down.
+- Exercise one planned drain/reboot of a node holding a data copy of a
+  disposable replicated volume. Verify writes on the surviving copy, then wait
+  for both copies to return to UpToDate before touching another node. Local
+  test volumes on the drained node may be unavailable while it is down.
 - Confirm no stuck LVM scans, DRBD teardown/resync errors or pool-space alarms.
 
 Add miroir readiness/resync health gates to **both** tuppr upgrade resources
