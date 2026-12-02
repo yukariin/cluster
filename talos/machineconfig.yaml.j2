@@ -89,6 +89,11 @@ name: drbd_transport_tcp
 
 ---
 apiVersion: v1alpha1
+kind: KernelModuleConfig
+name: dm_thin_pool
+
+---
+apiVersion: v1alpha1
 kind: SysctlConfig
 params:
   # Filesystem Watchers
