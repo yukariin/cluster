@@ -157,8 +157,11 @@ before touching another. Existing BlueStore space cannot be shrunk in place.
    Confirm NAS access and recovery credentials do not depend on Forgejo's PVC.
 4. Arrange manual maintenance control: pause automated node upgrades and storage
    dependency upgrades for the window. Record how each controller/reconciliation
-   was paused and how it will resume; suspending a Flux child alone can be
-   reverted by its parent. Do not run two storage operations concurrently.
+   was paused and how it will resume. For Flux children held live, pair
+   `spec.suspend: true` with the annotation
+   `kustomize.toolkit.fluxcd.io/reconcile: disabled` so their parent keeps the
+   hold in place. Remove both when resuming. Do not run two storage operations
+   concurrently.
 5. Prepare staged Git changes. Keep unconverted nodes' raw-volume documents and
    miroir membership inactive. Do not apply partition declarations to a live
    whole-disk OSD and rely on Talos rejecting them.

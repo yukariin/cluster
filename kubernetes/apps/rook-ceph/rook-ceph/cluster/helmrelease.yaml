@@ -142,7 +142,8 @@ spec:
           - name: "sakuya"
             devicePathFilter: /dev/disk/by-id/nvme-Phison_1TB_ESR01TBTCCZ-27J-2MS_.*
           - name: "remilia"
-            devicePathFilter: /dev/disk/by-id/nvme-CT1000P310SSD8_.*
+            devices:
+              - name: /dev/disk/by-partlabel/r-rook
           - name: "flandre"
             devices:
               - name: /dev/disk/by-partlabel/r-rook
