@@ -8,7 +8,7 @@ spec:
   components:
     - ../../../../components/dragonfly
     - ../../../../components/nfs-scaler
-    - ../../../../components/kopiur
+    - ../../../../components/kopiur-miroir
   dependsOn:
     - name: dragonfly
       namespace: database
@@ -22,7 +22,6 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      KOPIUR_CAPACITY: 5Gi
     substituteFrom:
       - kind: Secret
         name: paperless-oidc-credentials
