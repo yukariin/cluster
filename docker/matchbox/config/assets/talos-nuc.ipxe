@@ -36,7 +36,7 @@ reboot
 exit
 
 :talos
-kernel https://factory.talos.dev/pxe/6eb006416f53f5416578d5d7d8ada36980e55836a38017f1c52bb97072726b68/v1.13.0/metal-amd64-secureboot
+kernel https://factory.talos.dev/pxe/b249ace70469b09af9242163d7f2f45b856035cccd60f37532fad764f87f4fb4/v1.14.7/metal-amd64-secureboot
 boot || goto failed
 goto start
 

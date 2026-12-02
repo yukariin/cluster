@@ -176,14 +176,20 @@ and the first node's patch and operational procedure reviewed before any purge.
    `drbd_transport_tcp`; verify `dm_thin_pool` is available. Set kubelet shutdown
    grace to at least 120 seconds with a 60-second critical-pod window, matching
    miroir's agent grace. Use Talos 1.14's supported config document forms.
-3. Audit the actual Talos upgrade path before using it. The current
-   `talos/mod.just` `machine-image` helper reads `.machine.install.image`, while
-   the template now sets `UnattendedInstallConfig.installer.image`; correct and
-   validate that lookup as part of implementation, rather than invoking the
-   stale recipe. Update the intended schematic/image references consistently.
-4. Install the extension/config one node at a time, without partition changes.
-   Drain normally, respect PDBs, and wait for Ceph/CNPG recovery before the next
-   node. Verify the loaded DRBD version and shutdown configuration on every node.
+3. Verify that Image Factory serves the Secure Boot installer from
+   `UnattendedInstallConfig.installer.image` and the Matchbox PXE script with
+   the same schematic and Talos version. The `talos/mod.just` upgrade recipe
+   reads the installer reference explicitly, including for a schematic change
+   at the same Talos version.
+4. Roll out the image and module configuration one node at a time, without
+   partition changes. Boot the new image before applying the DRBD module
+   configuration. Drain normally, respect PDBs, and wait for Ceph/CNPG recovery
+   before the next node. Verify the loaded DRBD version and shutdown
+   configuration on every node. If `talosctl` cannot reach the Kubernetes API
+   for its automatic drain, drain with `kubectl` using the repository kubeconfig
+   before issuing the reboot with `--drain=false`. If the upgrade already
+   staged the image, reboot into it directly. Uncordon once the node is Ready
+   so its OSD can reschedule.
 5. Add `kubernetes/apps/miroir-system/miroir` using neighboring app conventions:
    privileged namespace, OCIRepository/HelmRelease, separate configuration Flux
    Kustomization after the driver and existing snapshot-controller, storage

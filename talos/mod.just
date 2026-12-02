@@ -64,7 +64,8 @@ upgrade-k8s version:
 upgrade-node node *args:
     IS_CONTROLLER="$(just talos machine-controller {{ node }})"
     export IS_CONTROLLER
-    talosctl -n "{{ node }}" upgrade -i "$(just talos machine-image)" -m powercycle --timeout=10m {{ args }}
+    image="$(just talos machine-image)"
+    talosctl -n "{{ node }}" upgrade -i "$image" -m powercycle --timeout=10m {{ args }}
 
 [private]
 machine-controller node:
@@ -72,4 +73,4 @@ machine-controller node:
 
 [private]
 machine-image:
-    just template talos "{{ talos_dir }}/machineconfig.yaml.j2" | yq -e 'select(.machine) | .machine.install.image'
+    just template talos "{{ talos_dir }}/machineconfig.yaml.j2" | yq -e 'select(.kind == "UnattendedInstallConfig") | .installer.image // "" | select(. != "")'
