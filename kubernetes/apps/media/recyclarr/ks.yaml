@@ -6,10 +6,10 @@ metadata:
   name: &app recyclarr
 spec:
   components:
-    - ../../../../components/kopiur
+    - ../../../../components/kopiur-miroir
   dependsOn:
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
+    - name: miroir-config
+      namespace: miroir-system
   interval: 1h
   path: kubernetes/apps/media/recyclarr/app
   prune: true
@@ -22,3 +22,39 @@ spec:
     name: flux-system
     namespace: flux-system
   targetNamespace: media
+  patches:
+    - "target":
+        "group": kopiur.home-operations.com
+        "kind": Restore
+      "patch": |-
+        [
+          {
+            "op": "replace",
+            "path": "/metadata/name",
+            "value": "recyclarr-miroir-619fed9268d8"
+          },
+          {
+            "op": "replace",
+            "path": "/spec/source",
+            "value": {
+              "snapshotRef": {
+                "name": "recyclarr-ceph-619fed9268d8"
+              }
+            }
+          },
+          {
+            "op": "replace",
+            "path": "/spec/policy/onMissingSnapshot",
+            "value": "Fail"
+          }
+        ]
+    - "target":
+        "kind": PersistentVolumeClaim
+      "patch": |-
+        [
+          {
+            "op": "replace",
+            "path": "/spec/dataSourceRef/name",
+            "value": "recyclarr-miroir-619fed9268d8"
+          }
+        ]
