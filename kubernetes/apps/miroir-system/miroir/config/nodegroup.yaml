@@ -14,3 +14,4 @@ spec:
       - name: default
         lvmthin:
           device: /dev/disk/by-partlabel/r-miroir
+          poolSize: 256g

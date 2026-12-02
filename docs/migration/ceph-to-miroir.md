@@ -56,9 +56,9 @@ Proposed layout on **each data drive**, in this physical order:
 
 | Partition | Size during coexistence | Purpose |
 | --- | --- | --- |
-| `r-miroir` | 640 GiB, bounded, non-growing | Permanent miroir LVM-thin pool |
-| `r-rook` | Up to 256 GiB, growing | Temporary replacement Ceph OSD |
-| Unallocated tail | Remainder | Alignment/headroom; reclaimed with Ceph later |
+| `r-miroir` | 640 GiB, fixed | LVM PV with a 256 GiB thin pool initially |
+| `r-rook` | 256 GiB, fixed | Temporary replacement Ceph OSD |
+| Unallocated tail | Remainder | Disk and alignment headroom |
 
 The combined 896 GiB fits the currently reported approximately 931+ GiB data
 devices, subject to checking exact usable capacity and partition overhead on
@@ -67,15 +67,17 @@ the smallest OSD limits every three-copy pool. Check actual per-OSD usage,
 snapshots, expected growth and Ceph fullness thresholds before each rebuild;
 requested PVC size alone is neither current usage nor a capacity reservation.
 
-The miroir pool is much larger than the current application requests with
-two copies. Budget temporary restores, snapshots, a third CNPG instance and
-thin-pool metadata as well. Start with conservative admission settings, preferably
+Before each app cutover, verify each node has capacity for its placements
+and budget temporary restores, snapshots, a third CNPG instance and
+thin-pool metadata. Start with conservative admission settings, preferably
 `overcommitRatio: 1` and `freeSpaceRatio: 1`, and monitor physical data and metadata
 usage; these settings do not prevent existing thin volumes from growing.
 
-`r-miroir` must be first so it can later grow forward into the retired Ceph
-partition. Use the partition name **`rook`, not `ceph`**: ceph-volume can reject
-partition labels containing `ceph`. The proposed Talos documents are:
+`r-miroir` goes first and the unused VG space is available for online thin
+pool extension during coexistence. Use the partition name `rook` because
+ceph-volume can reject partition labels containing `ceph`. The proposed
+Talos documents use `grow: true` to make Talos allocate Rook second. Rook's
+equal minimum and maximum keep its size fixed.
 
 ```yaml
 apiVersion: v1alpha1
@@ -174,7 +176,8 @@ and the first node's patch and operational procedure reviewed before any purge.
    compatibility. Research baseline: miroir 0.12.9. Add `siderolabs/drbd` to the
    existing Image Factory schematic without dropping other extensions.
 2. Configure `drbd` with `usermode_helper=disabled` and load
-   `drbd_transport_tcp`; verify `dm_thin_pool` is available. Set kubelet shutdown
+   `drbd_transport_tcp`. Load `dm_thin_pool` through a Talos
+   `KernelModuleConfig` before enabling a storage node. Set kubelet shutdown
    grace to at least 120 seconds with a 60-second critical-pod window, matching
    miroir's agent grace. Use Talos 1.14's supported config document forms.
 3. Verify that Image Factory serves the Secure Boot installer from
@@ -240,10 +243,10 @@ the other two Ceph OSDs available throughout.
    and no second OSD, monitor quorum or control-plane failure appears.
 5. Wipe **only the verified data disk**. Before this first partitioning it is a
    whole-disk OSD; once miroir exists there, future whole-disk wipes are forbidden.
-6. Apply only this node's two RawVolumeConfig documents. Wait for ready volumes;
-   verify `r-miroir` is physically first, both partitions have the planned sizes,
-   and the system disk is unchanged. Fix allocation problems before restarting
-   provisioning; do not let either CSI guess the intended partition.
+6. Apply this node's `miroir` RawVolumeConfig first and wait for it to be ready.
+   Then apply `rook`. Verify `r-miroir` is physically first, both partitions
+   have the planned sizes, and the system disk is unchanged. Fix allocation
+   problems before restarting provisioning.
 7. Restore the Rook operator with the reviewed device selection active. Allow
    Rook to build a new OSD on `r-rook`; discover its actual new ID. Verify its
    backing path, then wait for all recovery/backfill to finish and `HEALTH_OK`.
@@ -446,29 +449,16 @@ fresh backups succeed, and no generated PVC template still refers to Ceph.
 **Gate:** no active Ceph resources or block-device holders remain, miroir and
 backups are healthy, and external backups are the recovery path for retired data.
 
-## Phase 6 — reclaim the former Ceph partition
+## Optional maintenance — expand the miroir thin pool
 
-Optional separate maintenance phase; 640 GiB per-node miroir capacity is already
-sufficient for the present workloads. Perform one node at a time.
+Use the free extents in the existing VG when the initial 256 GiB pool needs
+more capacity. Perform one node at a time.
 
-1. Export the current GPT and LVM metadata privately; identify the exact
-   `r-miroir` partition start and `r-rook` partition number. Confirm no remaining
-   Ceph process opens that partition. Stop new backup/restore operations while
-   changing the pool backing.
-2. Drain/cordon the node and wait for clean miroir teardown as required by the
-   installed versions. Preserve both other nodes and all local-volume contents.
-3. Remove only that node's `RawVolumeConfig` for `rook`, then use the supported
-   Talos operation to release/remove **only its trailing partition**. Removing
-   the config alone does not prove the GPT entry was removed. Never wipe the
-   whole NVMe or change miroir's start sector; check GPT again before continuing.
-4. Set miroir's RawVolumeConfig to grow with its cap removed. Verify Talos extends
-   the existing first partition in place. If a tool refuses the operation,
-   investigate rather than recreating miroir's partition or LVM PV.
-5. Extend the existing LVM PV and thin pool using commands reviewed against the
-   actual VG/LV names and metadata layout. miroir does not automatically extend
-   an existing thin pool just because its backing partition grew. Leave suitable
-   VG/metadata headroom; do not create a replacement VG or pool.
-6. Verify larger partition/PV/pool capacity, metadata health, unchanged volume
+1. Export LVM metadata privately and verify the target VG, thin pool and free
+   extents.
+2. Extend the existing thin pool with `lvextend`, leaving suitable VG and
+   metadata headroom. The `poolSize` setting sizes newly created pools.
+3. Verify larger pool capacity, metadata health, unchanged volume
    identities and data, all DRBD replicas UpToDate, and local CNPG health. Resume
    and uncordon, then wait for full readiness before repeating on another node.
 
