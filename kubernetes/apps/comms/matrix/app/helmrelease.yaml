@@ -25,7 +25,7 @@ spec:
       media:
         storage:
           existingClaim: "{{ .Release.Name }}"
-        maxUploadSize: 256M
+        maxUploadSize: 512M
       postgres:
         host: pooler-rw.database.svc
         user: matrix
