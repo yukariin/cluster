@@ -23,7 +23,7 @@ metadata:
   name: &app gtnh
 spec:
   components:
-    - ../../../../components/kopiur
+    - ../../../../components/kopiur-miroir
   dependsOn:
     - name: mc-router
     - name: rook-ceph-cluster
