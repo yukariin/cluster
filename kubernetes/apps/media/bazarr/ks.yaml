@@ -7,7 +7,7 @@ metadata:
 spec:
   components:
     - ../../../../components/nfs-scaler
-    - ../../../../components/kopiur
+    - ../../../../components/kopiur-miroir
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
