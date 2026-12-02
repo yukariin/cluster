@@ -7,7 +7,6 @@ metadata:
 spec:
   nodeSelector:
     matchLabels:
-      # Set only after verifying this node's r-miroir partition.
       storage.miroir.home-operations.com/enabled: "true"
   template:
     pools:
