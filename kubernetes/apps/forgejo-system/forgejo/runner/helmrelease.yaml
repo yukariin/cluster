@@ -82,6 +82,13 @@ spec:
         name: forgejo-runner-config
         globalMounts:
           - path: /config
+      data:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 10Gi
+        storageClass: miroir-local
+        globalMounts:
+          - path: /data
       plugin:
         type: emptyDir
         globalMounts:
@@ -95,8 +102,6 @@ spec:
       tmpfs:
         type: emptyDir
         globalMounts:
-          - path: /data
-            subPath: data
           - path: /tmp
             subPath: tmp
     rbac:
