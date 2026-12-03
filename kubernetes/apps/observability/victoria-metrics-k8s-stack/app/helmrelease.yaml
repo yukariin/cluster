@@ -53,7 +53,7 @@ spec:
       spec:
         retentionPeriod: 30d
         storage:
-          storageClassName: ceph-block
+          storageClassName: miroir-replicated
           accessModes:
             - ReadWriteOnce
           resources:
@@ -83,7 +83,7 @@ spec:
       spec:
         retentionPeriod: 30d
         storage:
-          storageClassName: ceph-block
+          storageClassName: miroir-replicated
           accessModes:
             - ReadWriteOnce
           resources:
@@ -125,7 +125,8 @@ spec:
         hostnames:
           - "alerts.mistelinn.org"
         parentRefs:
-          - {name: envoy-internal, namespace: network,}
+          - name: envoy-internal
+            namespace: network
 
     alertmanager:
       spec:
@@ -139,7 +140,7 @@ spec:
         storage:
           volumeClaimTemplate:
             spec:
-              storageClassName: ceph-block
+              storageClassName: miroir-replicated
               resources:
                 requests:
                   storage: 1Gi
@@ -238,7 +239,8 @@ spec:
         hostnames:
           - "alertmanager.mistelinn.org"
         parentRefs:
-          - {name: envoy-internal, namespace: network,}
+          - name: envoy-internal
+            namespace: network
 
     kubeApiServer:
       enabled: true
