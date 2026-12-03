@@ -43,8 +43,9 @@ If you want to follow along with some of the practices I use here, onedr0p's
   [external-secrets](https://github.com/external-secrets/external-secrets) pulls secrets from a self-hosted
   [Vault](https://www.vaultproject.io/). [Pocket ID](https://github.com/pocket-id/pocket-id) is the passkey-based
   OIDC provider for SSO.
-- **Storage & Data Protection**: [rook](https://github.com/rook/rook) runs Ceph across the nodes' NVMe drives for
-  persistent volumes. [kopiur](https://github.com/home-operations/kopiur) backs up and restores PVCs to the NAS.
+- **Storage & Data Protection**: [miroir](https://github.com/home-operations/miroir) provides local and replicated
+  persistent volumes on the nodes' NVMe drives. [kopiur](https://github.com/home-operations/kopiur) backs up and
+  restores PVCs to the NAS.
   [CloudNativePG](https://github.com/cloudnative-pg/cloudnative-pg) runs one shared Postgres cluster, archiving WAL
   and base backups to S3 on the NAS. [spegel](https://github.com/spegel-org/spegel) runs a stateless,
   cluster-local OCI image mirror.
@@ -190,8 +191,8 @@ LoadBalancer IPs. From anywhere else it resolves to the VPS, and only `external`
 
 | Device                                           | Num | OS Disk Size | Data Disk Size        | Ram         | OS    | Function                |
 |--------------------------------------------------|-----|--------------|-----------------------|-------------|-------|-------------------------|
-| MSI Cubi NUC AI 1UMG (Intel Core Ultra 7 155H)   | 1   | 256GB NVMe   | 1TB NVMe (rook-ceph)  | 64GB (2x32) | Talos | Kubernetes (`sakuya`)   |
-| MSI Cubi NUC AI 1UMG (Intel Core Ultra 7 155H)   | 2   | 256GB NVMe   | 1TB NVMe (rook-ceph)  | 32GB (1x32) | Talos | Kubernetes (`flandre`, `remilia`) |
+| MSI Cubi NUC AI 1UMG (Intel Core Ultra 7 155H)   | 1   | 256GB NVMe   | 1TB NVMe (miroir)     | 64GB (2x32) | Talos | Kubernetes (`sakuya`)   |
+| MSI Cubi NUC AI 1UMG (Intel Core Ultra 7 155H)   | 2   | 256GB NVMe   | 1TB NVMe (miroir)     | 32GB (1x32) | Talos | Kubernetes (`flandre`, `remilia`) |
 | NAS                                              | 1   | 16GB NVMe    | 2x4TB ZFS (mirror)    | 32GB (2x16) | TrueNAS | NFS, S3, Vault, PXE   |
 | UniFi UDM-Pro                                    | 1   | -            | -                     | -           | -     | Router, BGP peer        |
 | UniFi USW-Aggregation                            | 1   | -            | -                     | -           | -     | 10Gb Aggregation Switch |
