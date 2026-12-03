@@ -1,12 +1,39 @@
 # Plan: gradual Ceph → miroir migration
 
-**Status:** proposed, 2026-10-29. Documentation only; no deployment or disk
-operation has been performed. Commit/push and execution are separate steps.
+**Status as of 2026-12-03:** workload cutover complete. Ceph remains online
+pending teardown. The original plan dates to 2026-10-29.
 
 Use Exikle's Artemis approach: rebuild one whole-disk Ceph OSD at a time onto
 a smaller partition, provision miroir on a separate partition of that same
 drive, then migrate workloads individually while both storage systems run.
 Keep the OS drives and the Kubernetes cluster intact.
+
+## Cutover status
+
+- All three nodes run miroir alongside Rook. The live inventory shows 36 PVCs
+  on miroir, with 8 local and 28 replicated, and no Ceph PVCs. No active Flux
+  Kustomization depends on `rook-ceph-cluster`.
+- All 25 live Kopiur policies use `miroir-snap` with `miroir-local` staging.
+  The audit found successful post-cutover scheduled backups for 18 policies.
+  Verify scheduled miroir backups for the other seven before retiring Ceph.
+  Forgejo's final Ceph backup completed, and its first scheduled miroir run
+  was due at 16:11 MSK on Dec 3.
+- VictoriaMetrics, VictoriaLogs and Alertmanager were recreated on
+  `miroir-replicated` with empty volumes. Fresh metrics and logs and
+  Alertmanager readiness were verified after the cutover.
+- CNPG is healthy at two instances. Each has a 20G data claim and a separate
+  8Gi WAL claim on `miroir-local`. The post-cutover Barman base backup
+  completed before scale-down, and WAL archiving remained healthy afterward.
+  Flux applied the scale-down and Ceph dependency removal in `d2f92456`.
+- Ceph CSI reclaimed the released Recyclarr PV, the last Ceph PV, after the
+  pinned cutover backup and successful scheduled miroir backups were verified.
+  The RBD pool and trash are empty. No Ceph volume attachments, CSI snapshot
+  contents, or CephFS subvolumes were found in the audit.
+
+Continue with [Phase 5](#phase-5--retire-ceph-keeping-its-partition-initially).
+`ceph-block` is still the cluster default, both tuppr upgrade specs still check
+Ceph, and the legacy Kopiur component and some disabled app manifests still
+contain Ceph references.
 
 ## Proposed target
 
@@ -348,30 +375,32 @@ Use CNPG instance recreation and PostgreSQL streaming, not Kopiur copies of
 PGDATA. Follow the installed operator's
 [storage recreation procedure](https://github.com/cloudnative-pg/cloudnative-pg/blob/v1.30.1/docs/src/storage.md#re-creating-storage).
 
-1. Confirm a fresh Barman backup, healthy WAL archiving and two caught-up
-   instances. Temporarily scale to three on Ceph and wait for the third to catch
-   up on the remaining node; validate resources/PDBs before continuing.
-2. Change desired storage to `miroir-local` with `WaitForFirstConsumer`, retaining
-   required hostname anti-affinity. Follow the version's guidance on
-   `resizeInUseVolumes` during storage recreation.
-3. Recreate one **standby's** pod/PVC group at a time using the supported CNPG
-   operation. Identify the current primary live before every operation. Wait for
-   the replacement's streaming catch-up, local placement and cluster readiness
-   before recreating the next standby. Retain the old PVs where feasible.
-4. Switch primary deliberately to a caught-up local-storage standby. Expect
-   connection retries/brief interruption. Then recreate the former primary on
-   local storage and wait for it to catch up.
-5. Confirm every remaining instance uses local storage on a distinct node,
-   application databases and Pooler work, WAL archiving continues, and a fresh
-   base backup completes. Restore the intended two-instance count and normal
-   resize settings; verify which PVCs CNPG retains/removes on scale-down.
+The executed sequence on CNPG 1.30.2 was:
+
+1. Verify a fresh Barman backup, healthy WAL archiving and two caught-up
+   instances. Change desired storage to `miroir-local` and scale to three in
+   the same change. Keep the original 20G request and required hostname
+   anti-affinity. The new standby provisions on miroir with
+   `WaitForFirstConsumer`, and the existing Ceph claims stay bound.
+2. Recreate the Ceph standby with `kubectl cnpg destroy` and wait for the
+   replacement to catch up. Switch primary to a caught-up miroir standby, wait
+   for the former primary to rejoin and check pooler readiness. Recreate the
+   former primary and wait for it to catch up. Check the current primary before
+   destroying an instance.
+3. Once all data claims are on miroir, add `walStorage` with an 8Gi request on
+   `miroir-local`. CNPG rolls the instances and switches primary. Verify that
+   `pg_wal` resolves to a separate mount on each instance.
+4. Verify WAL archiving and a fresh Barman base backup, scale back to two, and
+   remove the Ceph dependency. Verify
+   both remaining instances, their four claims, and WAL archiving after Flux
+   applies the change.
 
 Keep the existing Cluster identity and Barman archive for this rolling migration;
 it does not bootstrap a new database system. If recovery instead requires a new
 Cluster, use the separate recovery procedure and archive safeguards. Never
 reactivate an old primary PVC directly after a switchover as a rollback shortcut.
 
-### Disposition of the current 34 PVCs
+### Disposition of the original 34 PVCs
 
 `Preserve` means the final stopped-writer Kopiur backup/restore workflow above.
 Observability data loss is accepted; the Git-managed configuration remains.
@@ -433,12 +462,16 @@ fresh backups succeed, and no generated PVC template still refers to Ceph.
    with successful scheduled backups, application use and one planned miroir
    maintenance cycle. This is a rollback observation period, not an automatic
    change to NAS retention. Do not reclaim disks simply because seven days passed.
-3. Switch the default class and shared Kopiur defaults to miroir, retaining
-   explicit `miroir-local` for CNPG/caches. Replace remaining Ceph dependencies
-   and upgrade gates with miroir ones. Verify the deployed Git revision.
-4. Deliberately release retained Ceph rollback volumes when the observation gate
-   passes. Let Ceph CSI delete approved volumes/snapshots while Ceph is still
-   available. Inspect finalizers instead of stripping them indiscriminately.
+3. Make `miroir-replicated` the default StorageClass and remove default status
+   from `ceph-block`. Keep explicit `miroir-local` for CNPG and caches.
+   Consolidate the Kopiur components around the miroir defaults, check disabled
+   app manifests before re-enabling them, and remove the Ceph checks from both
+   tuppr upgrade specs while keeping the miroir checks. Verify the deployed
+   Git revision.
+4. Release retained Ceph rollback volumes with operator approval. Let Ceph CSI
+   delete approved volumes and snapshots while Ceph is available. Verify the
+   backing images are gone. The final Recyclarr PV and RBD image were removed
+   on Dec 3 with explicit approval.
 5. Perform the installed Rook version's ordered teardown: CephFS/pools and
    CephCluster while the operator/tools can still complete cleanup, then CSI
    and operator. Remove obsolete charts/CRDs only after their resources are gone.
@@ -480,9 +513,9 @@ bundles. Update this document with the final choices and completion status.
 
 Completion requires local CNPG/caches, replicated app storage, working scheduled
 NAS backups and restores, healthy planned node maintenance, Git/live agreement,
-and no residual Ceph storage dependency. Observability history is intentionally
-reset. The future implementation must refresh versions and state; this plan is
-not evidence that the disk operations have already been tested on this cluster.
+and no residual Ceph storage dependency. Observability history was intentionally
+reset. Refresh live health, device mapping and installed versions before
+starting teardown.
 
 ## References
 
