@@ -23,7 +23,7 @@ metadata:
   name: &app gtnh
 spec:
   components:
-    - ../../../../components/kopiur-miroir
+    - ../../../../components/kopiur
   dependsOn:
     - name: mc-router
     - name: miroir-config
@@ -49,11 +49,11 @@ spec:
   #   name: &app paper
   # spec:
   #   components:
-  #     - ../../../../components/kopiur-miroir
+  #     - ../../../../components/kopiur
   #   dependsOn:
   #     - name: mc-router
-  #     - name: rook-ceph-cluster
-  #       namespace: rook-ceph
+  #     - name: miroir-config
+  #       namespace: miroir-system
   #   interval: 1h
   #   path: kubernetes/apps/game-system/minecraft/paper
   #   prune: true
@@ -76,11 +76,11 @@ spec:
   #   name: &app startech
   # spec:
   #   components:
-  #     - ../../../../components/kopiur-miroir
+  #     - ../../../../components/kopiur
   #   dependsOn:
   #     - name: mc-router
-  #     - name: rook-ceph-cluster
-  #       namespace: rook-ceph
+  #     - name: miroir-config
+  #       namespace: miroir-system
   #   interval: 1h
   #   path: kubernetes/apps/game-system/minecraft/startech
   #   prune: true

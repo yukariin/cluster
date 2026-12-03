@@ -7,7 +7,7 @@ metadata:
 spec:
   components:
     - ../../../../components/nfs-scaler
-    - ../../../../components/kopiur-miroir
+    - ../../../../components/kopiur
   dependsOn:
     - name: miroir-config
       namespace: miroir-system

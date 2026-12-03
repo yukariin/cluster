@@ -6,12 +6,12 @@ metadata:
   name: &app home-assistant
 spec:
   components:
-    - ../../../../components/kopiur-miroir
+    - ../../../../components/kopiur
   dependsOn:
     - name: multus
       namespace: kube-system
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
+    - name: miroir-config
+      namespace: miroir-system
   interval: 1h
   path: kubernetes/apps/home-system/home-assistant/app
   prune: true

@@ -6,7 +6,7 @@ metadata:
   name: &app prowlarr
 spec:
   components:
-    - ../../../../components/kopiur-miroir
+    - ../../../../components/kopiur
   dependsOn:
     - name: miroir-config
       namespace: miroir-system

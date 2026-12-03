@@ -6,7 +6,7 @@ metadata:
   name: &app bambuddy
 spec:
   components:
-    - ../../../../components/kopiur-miroir
+    - ../../../../components/kopiur
   dependsOn:
     - name: multus
       namespace: kube-system

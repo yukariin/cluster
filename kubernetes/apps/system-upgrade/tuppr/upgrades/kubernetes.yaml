@@ -15,9 +15,6 @@ spec:
     - apiVersion: kopiur.home-operations.com/v1alpha1
       kind: Restore
       expr: has(status.phase) && !(status.phase in ["Resolving", "Restoring"])
-    - apiVersion: ceph.rook.io/v1
-      kind: CephCluster
-      expr: status.ceph.health == 'HEALTH_OK'
     - apiVersion: miroir.home-operations.com/v1alpha1
       kind: MiroirVolume
       description: Miroir volumes are ready and their data replicas are synchronized
