@@ -11,6 +11,10 @@ spec:
   policy:
     rebootMode: powercycle
   healthChecks:
+    - apiVersion: v1
+      kind: Node
+      description: All nodes Ready
+      expr: status.conditions.filter(c, c.type == "Ready").all(c, c.status == "True")
     - apiVersion: kopiur.home-operations.com/v1alpha1
       kind: Snapshot
       expr: has(status.phase) && !(status.phase in ["Pending", "Running"])
