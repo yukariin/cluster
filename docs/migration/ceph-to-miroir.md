@@ -485,6 +485,20 @@ fresh backups succeed, and no generated PVC template still refers to Ceph.
 **Gate:** no active Ceph resources or block-device holders remain, miroir and
 backups are healthy, and external backups are the recovery path for retired data.
 
+### Retirement record
+
+On Dec 3, 2026, all 25 Kopiur policies had completed a scheduled NAS backup from
+miroir. Flux made `miroir-replicated` the default, then removed the Ceph storage
+classes and pools, the `CephCluster`, the CSI driver release, and the Rook
+operator in separate deployments. After the operator stopped, the two leftover
+Ceph CSI registrations and 21 unused Rook-owned CRDs were removed. Namespace
+pruning follows the operator uninstall so Helm can finish cleanup.
+
+The three `r-rook` partitions are still reserved and had no block-device
+holders after the Ceph daemons stopped. Automatic disk cleanup was disabled.
+The old BlueStore signatures and `/var/lib/rook` contents are left for a
+separate host cleanup.
+
 ## Optional maintenance — expand the miroir thin pool
 
 Use the free extents in the existing VG when the initial 256 GiB pool needs
