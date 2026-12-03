@@ -26,16 +26,5 @@ name: miroir
 provisioning:
   diskSelector:
     match: "!system_disk && disk.model == 'Phison 1TB ESR01TBTCCZ-27J-2MS'"
-  minSize: 640GiB
-  maxSize: 640GiB
----
-apiVersion: v1alpha1
-kind: RawVolumeConfig
-name: rook
-provisioning:
-  diskSelector:
-    match: "!system_disk && disk.model == 'Phison 1TB ESR01TBTCCZ-27J-2MS'"
-  # Talos allocates the non-growing miroir partition first.
   grow: true
-  minSize: 256GiB
-  maxSize: 256GiB
+  minSize: 640GiB

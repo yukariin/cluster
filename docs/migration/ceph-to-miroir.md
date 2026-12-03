@@ -1,7 +1,7 @@
 # Plan: gradual Ceph → miroir migration
 
-**Status as of 2026-12-03:** workload cutover complete. Ceph remains online
-pending teardown. The original plan dates to 2026-10-29.
+**Status as of 2026-12-03.** Workload cutover, Ceph retirement, and disk reclaim
+are complete on all three nodes. The original plan dates to 2026-10-29.
 
 Use Exikle's Artemis approach: rebuild one whole-disk Ceph OSD at a time onto
 a smaller partition, provision miroir on a separate partition of that same
@@ -10,14 +10,11 @@ Keep the OS drives and the Kubernetes cluster intact.
 
 ## Cutover status
 
-- All three nodes run miroir alongside Rook. The live inventory shows 36 PVCs
-  on miroir, with 8 local and 28 replicated, and no Ceph PVCs. No active Flux
-  Kustomization depends on `rook-ceph-cluster`.
+- All three nodes run miroir. The live inventory shows 37 Ready volumes, with
+  8 local and 29 replicated. `miroir-replicated` is the default StorageClass,
+  and both tuppr upgrades check miroir volume readiness.
 - All 25 live Kopiur policies use `miroir-snap` with `miroir-local` staging.
-  The audit found successful post-cutover scheduled backups for 18 policies.
-  Verify scheduled miroir backups for the other seven before retiring Ceph.
-  Forgejo's final Ceph backup completed, and its first scheduled miroir run
-  was due at 16:11 MSK on Dec 3.
+  Each completed a scheduled NAS backup from miroir before Ceph was retired.
 - VictoriaMetrics, VictoriaLogs and Alertmanager were recreated on
   `miroir-replicated` with empty volumes. Fresh metrics and logs and
   Alertmanager readiness were verified after the cutover.
@@ -30,10 +27,8 @@ Keep the OS drives and the Kubernetes cluster intact.
   The RBD pool and trash are empty. No Ceph volume attachments, CSI snapshot
   contents, or CephFS subvolumes were found in the audit.
 
-Continue with [Phase 5](#phase-5--retire-ceph-keeping-its-partition-initially).
-`ceph-block` is still the cluster default, both tuppr upgrade specs still check
-Ceph, and the legacy Kopiur component and some disabled app manifests still
-contain Ceph references.
+See the [retirement record](#retirement-record) for the teardown and disk
+reclaim results.
 
 ## Proposed target
 
@@ -491,13 +486,17 @@ On Dec 3, 2026, all 25 Kopiur policies had completed a scheduled NAS backup from
 miroir. Flux made `miroir-replicated` the default, then removed the Ceph storage
 classes and pools, the `CephCluster`, the CSI driver release, and the Rook
 operator in separate deployments. After the operator stopped, the two leftover
-Ceph CSI registrations and 21 unused Rook-owned CRDs were removed. Namespace
-pruning follows the operator uninstall so Helm can finish cleanup.
+Ceph CSI registrations and 21 unused Rook-owned CRDs were removed. Flux skipped
+the protected `rook-ceph` namespace, which was deleted after Helm uninstalled
+the operator.
 
-The three `r-rook` partitions are still reserved and had no block-device
-holders after the Ceph daemons stopped. Automatic disk cleanup was disabled.
-The old BlueStore signatures and `/var/lib/rook` contents are left for a
-separate host cleanup.
+Automatic disk cleanup stayed disabled. The unused `r-rook` partitions were
+dropped on `sakuya`, `remilia`, and `flandre`, one node at a time. Each node
+rebooted with the growing `r-miroir` configuration. After verifying the
+partition start, partition UUID, and LVM PV identity, `pvresize` added the
+reclaimed space to `vg-miroir`. The PVs are approximately 954 GiB on `sakuya`
+and 932 GiB on the other two nodes. All three thin pools remain at 256 GiB.
+The old `/var/lib/rook` contents are left for separate host cleanup.
 
 ## Optional maintenance — expand the miroir thin pool
 
