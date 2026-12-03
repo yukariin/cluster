@@ -22,10 +22,29 @@ spec:
               memory: 128Mi
             limits:
               memory: 2Gi
+        pod:
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              matchLabelKeys:
+                - gateway.envoyproxy.io/owning-gateway-name
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/managed-by: envoy-gateway
+        strategy:
+          type: RollingUpdate
+          rollingUpdate:
+            maxSurge: 1
+            maxUnavailable: 0
+      envoyPDB:
+        minAvailable: 1
       envoyService:
         externalTrafficPolicy: Local
   shutdown:
-    drainTimeout: 180s
+    # Long-lived media streams can keep Envoy draining until the timeout.
+    # Cap that wait at 60s, even if a stream is still active.
+    drainTimeout: 60s
   telemetry:
     metrics:
       prometheus:
