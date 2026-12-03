@@ -53,6 +53,10 @@ spec:
     size: 20G
     storageClass: miroir-local
 
+  walStorage:
+    size: 8Gi
+    storageClass: miroir-local
+
   bootstrap:
     # initdb: {}
     recovery:
