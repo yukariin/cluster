@@ -47,6 +47,8 @@ spec:
     - name: plugin-barman-cloud
     - name: rook-ceph-cluster
       namespace: rook-ceph
+    - name: miroir-config
+      namespace: miroir-system
     - name: postgres-ca
       namespace: cert-manager
     - name: trust-manager-config
