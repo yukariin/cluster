@@ -44,8 +44,8 @@ spec:
     - name: vaultwarden-db
     - name: pocket-id-operator
       namespace: security
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
+    - name: miroir-config
+      namespace: miroir-system
   interval: 1h
   path: kubernetes/apps/security/vaultwarden/app
   prune: true

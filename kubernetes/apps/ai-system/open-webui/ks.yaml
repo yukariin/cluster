@@ -8,8 +8,8 @@ spec:
   components:
     - ../../../../components/kopiur-miroir
   dependsOn:
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
+    - name: miroir-config
+      namespace: miroir-system
     - name: searxng
     - name: pocket-id-operator
       namespace: security

@@ -10,8 +10,8 @@ spec:
   dependsOn:
     - name: pocket-id-operator
       namespace: security
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
+    - name: miroir-config
+      namespace: miroir-system
   interval: 1h
   path: kubernetes/apps/media/qui/app
   prune: true

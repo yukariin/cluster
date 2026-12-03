@@ -10,8 +10,8 @@ spec:
   dependsOn:
     - name: multus
       namespace: kube-system
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
+    - name: miroir-config
+      namespace: miroir-system
   interval: 1h
   path: kubernetes/apps/home-system/bambuddy/app
   prune: true

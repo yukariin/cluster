@@ -26,8 +26,8 @@ spec:
     - ../../../../components/kopiur-miroir
   dependsOn:
     - name: mc-router
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
+    - name: miroir-config
+      namespace: miroir-system
   interval: 1h
   path: kubernetes/apps/game-system/minecraft/gtnh
   prune: true
