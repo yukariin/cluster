@@ -496,7 +496,8 @@ rebooted with the growing `r-miroir` configuration. After verifying the
 partition start, partition UUID, and LVM PV identity, `pvresize` added the
 reclaimed space to `vg-miroir`. The PVs are approximately 954 GiB on `sakuya`
 and 932 GiB on the other two nodes. All three thin pools remain at 256 GiB.
-The old `/var/lib/rook` contents are left for separate host cleanup.
+The retired `/var/lib/rook` directories were removed from all three hosts
+after confirming that no workloads or mounts used them.
 
 ## Optional maintenance — expand the miroir thin pool
 
