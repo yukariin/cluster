@@ -25,24 +25,30 @@ spec:
     poolMode: session
 
     authQuery: "SELECT $1, NULL"
+
     clientCASecret:
-      name: pooler-client-cert
+      name: postgres-client-ca
     clientTLSSecret:
       name: pooler-server-cert
+
     serverCASecret:
-      name: pooler-server-cert
+      name: postgres-server-ca
     serverTLSSecret:
       name: pooler-client-cert
 
     parameters:
-      auth_type: cert # Require TLS client certificate auth for incoming clients.
-      client_tls_sslmode: verify-full # Verify PgBouncer -> Postgres server cert + hostname.
-      server_tls_sslmode: verify-full # Verify app -> PgBouncer server cert + hostname.
+      # Authentication
+      auth_type: cert # Require and verify incoming client certificates
 
+      # TLS
+      client_tls_sslmode: verify-full # Verify app -> PgBouncer server cert + hostname.
+      server_tls_sslmode: verify-full # Verify PgBouncer -> Postgres server cert + hostname.
+
+      # Connections
       max_client_conn: "1000" # Maximum number of client connections accepted by PgBouncer.
       default_pool_size: "15" # Default number of server connections per database/user pool.
 
-      # timeouts / hygiene
+      # Timeouts
       server_idle_timeout: "300" # Close idle PgBouncer -> Postgres server connections after 5m.
       server_login_retry: "1" # Wait 1s before retrying backend login after connection failure.
 
