@@ -234,8 +234,6 @@ defaultRuntimeSeccompProfileEnabled: true
 config:
   crashLoopBackOff:
     maxContainerRestartPeriod: 60s
-  featureGates:
-    UserNamespacesSupport: true # Kubernetes v1.36 GA/default; retained as an explicit assertion
   imageGCHighThresholdPercent: 65
   imageGCLowThresholdPercent: 50
   imageMaximumGCAge: 168h
@@ -340,18 +338,14 @@ configuration:
   rules:
     - level: None
       nonResourceURLs:
+        - /api*
         - /healthz*
         - /livez*
-        - /readyz*
-        - /version
         - /metrics
         - /openapi*
+        - /readyz*
+        - /version
     - level: None
-      verbs:
-        - get
-        - update
-        - patch
-        - watch
       resources:
         - group: coordination.k8s.io
           resources:
@@ -384,24 +378,37 @@ configuration:
       resources:
         - group: ""
           resources:
+            - nodes/proxy
+            - pods/attach
             - pods/exec
+            - pods/portforward
+            - pods/proxy
+            - services/proxy
     - level: None
-      verbs:
-        - get
-        - list
-        - watch
       userGroups:
-        - system:serviceaccounts
         - system:nodes
-    - level: None
+        - system:serviceaccounts
       verbs:
         - get
         - list
         - watch
+    - level: None
       users:
         - system:apiserver
         - system:kube-controller-manager
         - system:kube-scheduler
+      verbs:
+        - get
+        - list
+        - watch
+    - level: None
+      userGroups:
+        - system:nodes
+        - system:serviceaccounts
+      resources:
+        - group: "*"
+          resources:
+            - "*/status"
     - level: Metadata
 
 ---
