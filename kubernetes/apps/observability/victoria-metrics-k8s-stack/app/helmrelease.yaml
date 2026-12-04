@@ -242,6 +242,28 @@ spec:
           - name: envoy-internal
             namespace: network
 
+    kubelet:
+      vmScrapes:
+        cadvisor:
+          spec:
+            metricRelabelConfigs:
+              - action: labeldrop
+                regex: "(id|name|uid)"
+              # Retain resource, network, OOM, and throttling panels and the Docker Hub alert.
+              - action: keep
+                sourceLabels:
+                  - __name__
+                regex: "(container_(cpu_(usage_seconds_total|cfs_(periods_total|throttled_(periods|seconds)_total))|fs_(reads|writes)(_bytes)?_total|last_seen|memory_(cache|rss|swap|working_set_bytes)|network_.*|oom_events_total)|machine_(cpu_cores|memory_bytes))"
+        probes:
+          spec:
+            metricRelabelConfigs:
+              - action: labeldrop
+                regex: "(id|name|uid)"
+              - action: drop
+                sourceLabels:
+                  - __name__
+                regex: "(prober_probe_duration_seconds|rest_client_request_duration_seconds)_(bucket|count|sum)"
+
     kubeApiServer:
       enabled: true
       vmScrape:
@@ -258,11 +280,17 @@ spec:
                     - "__meta_kubernetes_endpoint_node_name"
                   targetLabel: instance
               metricRelabelConfigs:
-                # Drop high cardinality labels
+                # Keep the latency SLI's 0.1s, 1s, 5s, 30s, and +Inf buckets for the Kubernetes mixin.
                 - action: drop
                   sourceLabels:
-                    - "__name__"
-                  regex: ".*_bucket"
+                    - __name__
+                    - le
+                  regex: "apiserver_request_sli_duration_seconds_bucket;(0\\.05|0\\.15|0\\.2|0\\.3|0\\.35|0\\.4|0\\.45|0\\.6|0\\.7|0\\.8|0\\.9|1\\.25|1\\.5|1\\.75|2|3|3\\.5|4|4\\.5|6|7|8|9|10|15|20|40|45|50|60)(\\.0)?"
+                # Keep metrics used by API alerts, Grafana panels, and audit and watch diagnostics.
+                - action: keep
+                  sourceLabels:
+                    - __name__
+                  regex: "(aggregator_unavailable_apiservice(_total)?|apiserver_(audit_(event|error)_total|client_certificate_expiration_seconds_(bucket|count|sum)|longrunning_requests|request_duration_seconds_(count|sum)|request_sli_duration_seconds_(bucket|count|sum)|request_terminations_total|request_total|requested_deprecated_apis)|go_(gc_duration_seconds(_count|_sum)?|goroutines|info|memstats_.*|threads)|kubernetes_build_info|process_.*|rest_client_request_duration_seconds_(bucket|count|sum)|rest_client_requests_total|workqueue_(adds_total|depth|queue_duration_seconds_(bucket|count|sum)))"
 
     kubeControllerManager:
       enabled: true
