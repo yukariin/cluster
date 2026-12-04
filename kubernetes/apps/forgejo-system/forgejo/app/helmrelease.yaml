@@ -168,6 +168,14 @@ spec:
       parentRefs:
         - name: envoy-internal
           namespace: network
+    deployment:
+      annotations:
+        reloader.stakater.com/auto: "true"
+    image:
+      rootless: true
+      registry: code.forgejo.org
+      repository: forgejo/forgejo
+      tag: 17.0.2-rootless
     tcpRoute:
       enabled: true
       parentRefs:
