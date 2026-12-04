@@ -63,6 +63,7 @@ spec:
         enabled: true
         serviceMonitor:
           enabled: true
+          interval: 30s
       replicas: 2
       rollOutPods: true
     pmtuDiscovery:
@@ -71,6 +72,7 @@ spec:
       enabled: true
       serviceMonitor:
         enabled: true
+        interval: 30s
         trustCRDsExist: true
     rollOutCiliumPods: true
     routingMode: native
