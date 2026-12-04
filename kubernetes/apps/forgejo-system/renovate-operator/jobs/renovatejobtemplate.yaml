@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/renovate-operator.mogenius.com/renovatejobtemplate_v1alpha1.json
+apiVersion: renovate-operator.mogenius.com/v1alpha1
+kind: RenovateJobTemplate
+metadata:
+  name: default
+spec:
+  extraEnv:
+    - name: RENOVATE_BRANCH_PREFIX
+      value: "renovate-"
+    - name: RENOVATE_GIT_AUTHOR
+      value: Renovate Bot <renovate@mistelinn.org>
+    - name: RENOVATE_DETECT_HOST_RULES_FROM_ENV
+      value: "true"
+    # Forgejo resolves to an internal IP; the endpoint's implicit grant isn't
+    # applied during platform init, so it'd be refused once internalHostAccess=block
+    - name: RENOVATE_HOST_RULES
+      value: "[{'matchHost': 'https://git.mistelinn.org', 'allowInternal': true}]"
+    - name: RENOVATE_PLATFORM_COMMIT
+      value: enabled
+    - name: RENOVATE_REDIS_URL
+      value: redis://renovate-operator-jobs-dragonfly:6379
+  image: ghcr.io/renovatebot/renovate:45.4.0@sha256:fee4fdbe137e25cfaa5f4a53f6be4869afae9fd6e32dc94c8855554d8f020f89
+  parallelism: 1
+  provider:
+    name: forgejo
+    endpoint: https://git.mistelinn.org/api/v1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  secretRef: renovate-secret
+  webhook:
+    enabled: true
+    authentication:
+      enabled: true
+      secretRef:
+        name: renovate-secret
+        key: RENOVATE_WEBHOOK_TOKEN
