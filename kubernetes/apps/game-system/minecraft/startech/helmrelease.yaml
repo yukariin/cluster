@@ -10,6 +10,7 @@ spec:
     name: app-template
     namespace: flux-system
   interval: 1h
+  timeout: 15m
   values:
     controllers:
       startech:
@@ -52,8 +53,9 @@ spec:
                 enabled: true
                 spec:
                   exec: *probeExec
+                  # first boot downloads + unpacks the pack and generates the world
                   failureThreshold: 300
-                  initialDelaySeconds: 30
+                  initialDelaySeconds: 60
                   periodSeconds: 1
             securityContext:
               allowPrivilegeEscalation: false
