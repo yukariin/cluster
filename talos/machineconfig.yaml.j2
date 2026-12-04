@@ -333,7 +333,75 @@ kind: KubeAuditPolicyConfig
 configuration:
   apiVersion: audit.k8s.io/v1
   kind: Policy
+  # Reduce writes to the system disk by skipping request arrival events and routine traffic.
+  # Audit rules use the first match. Keep Secret and pods/exec exceptions above read exclusions.
+  omitStages:
+    - RequestReceived
   rules:
+    - level: None
+      nonResourceURLs:
+        - /healthz*
+        - /livez*
+        - /readyz*
+        - /version
+        - /metrics
+        - /openapi*
+    - level: None
+      verbs:
+        - get
+        - update
+        - patch
+        - watch
+      resources:
+        - group: coordination.k8s.io
+          resources:
+            - leases
+    - level: None
+      resources:
+        - group: ""
+          resources:
+            - events
+        - group: events.k8s.io
+          resources:
+            - events
+    - level: None
+      resources:
+        - group: authentication.k8s.io
+          resources:
+            - selfsubjectreviews
+            - tokenreviews
+        - group: authorization.k8s.io
+          resources:
+            - selfsubjectaccessreviews
+            - selfsubjectrulesreviews
+            - subjectaccessreviews
+    - level: Metadata
+      resources:
+        - group: ""
+          resources:
+            - secrets
+    - level: Metadata
+      resources:
+        - group: ""
+          resources:
+            - pods/exec
+    - level: None
+      verbs:
+        - get
+        - list
+        - watch
+      userGroups:
+        - system:serviceaccounts
+        - system:nodes
+    - level: None
+      verbs:
+        - get
+        - list
+        - watch
+      users:
+        - system:apiserver
+        - system:kube-controller-manager
+        - system:kube-scheduler
     - level: Metadata
 
 ---
