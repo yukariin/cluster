@@ -13,6 +13,7 @@ spec:
   values:
     controllers:
       jellyfin:
+        type: statefulset
         containers:
           app:
             image:
@@ -51,6 +52,15 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 2Gi
+        statefulset:
+          volumeClaimTemplates:
+            - name: cache
+              storageClass: miroir-local
+              accessMode: ReadWriteOnce
+              size: 32Gi
+              advancedMounts:
+                app:
+                  - path: /cache
     defaultPodOptions:
       resourceClaims:
         - name: gpu
@@ -73,12 +83,8 @@ spec:
       tmpfs:
         type: emptyDir
         globalMounts:
-          - path: /cache
-            subPath: cache
           - path: /config/log
             subPath: logs
-          - path: /transcode
-            subPath: transcode
           - path: /tmp
             subPath: tmp
     route:

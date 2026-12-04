@@ -21,6 +21,7 @@ spec:
     substitute:
       APP: *app
       KOPIUR_CAPACITY: 10Gi
+      NFS_KIND: StatefulSet
   sourceRef:
     kind: GitRepository
     name: flux-system
