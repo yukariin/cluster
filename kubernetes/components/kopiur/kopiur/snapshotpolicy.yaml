@@ -26,6 +26,7 @@ spec:
     - pvc:
         name: ${APP}
       sourcePathOverride: /data
+  # Keep the staged snapshot PVC off DRBD; it otherwise inherits the source's replicated class
   staging:
     storageClassName: ${KOPIUR_STAGING_STORAGECLASS:=miroir-local}
   verification:
@@ -34,6 +35,7 @@ spec:
       storageClassName: miroir-local
       schedule:
         cron: H 5 1 * * # First of the month at 5am
+    verifyFilesPercent: 1
     quick:
       schedule:
         cron: H 4 * * * # Every day at 4am
