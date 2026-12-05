@@ -33,6 +33,10 @@ spec:
       requests:
         cpu: 50m
         memory: 128Mi
+  parameters:
+    epoch:
+      # epochs must close faster than index blobs pile up, or maintenance compacts nothing
+      minDuration: 6h
   server:
     namespace: kopiur-system
     readOnly: true

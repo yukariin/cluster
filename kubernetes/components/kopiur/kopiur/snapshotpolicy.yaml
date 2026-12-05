@@ -30,6 +30,8 @@ spec:
     storageClassName: ${KOPIUR_STAGING_STORAGECLASS:=miroir-local}
   verification:
     deep:
+      capacity: ${KOPIUR_CAPACITY:=5Gi}
+      storageClassName: miroir-local
       schedule:
         cron: H 5 1 * * # First of the month at 5am
     quick:
