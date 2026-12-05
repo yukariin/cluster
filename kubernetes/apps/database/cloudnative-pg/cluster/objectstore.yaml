@@ -5,7 +5,6 @@ kind: ObjectStore
 metadata:
   name: postgres-store
 spec:
-  retentionPolicy: 30d
   configuration:
     data:
       compression: gzip
@@ -23,3 +22,4 @@ spec:
         key: AWS_SECRET_ACCESS_KEY
     wal:
       compression: zstd
+  retentionPolicy: 7d
