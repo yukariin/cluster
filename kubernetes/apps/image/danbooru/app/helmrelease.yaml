@@ -20,7 +20,7 @@ spec:
           app:
             image: &image
               repository: ghcr.io/danbooru/danbooru
-              tag: production@sha256:6bbb6969a170821b8fece8a89ded5ed0246f5effc25f7a58e278f7860c411bdf
+              tag: production@sha256:4d575795ada9f04d46f9e29c198eefa913f0345e1e5a875c309af19c59134122
             env: &env
               # Base settings
               RAILS_ENV: "production"
