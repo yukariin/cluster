@@ -87,8 +87,8 @@ spec:
             subPath: settings.yml
       tmpfs:
         type: emptyDir
+        medium: Memory
+        sizeLimit: 16Mi
         globalMounts:
-          - subPath: logs
-            path: /config/logs
           - subPath: tmp
             path: /tmp

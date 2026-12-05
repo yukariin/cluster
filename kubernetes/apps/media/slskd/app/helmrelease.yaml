@@ -29,6 +29,7 @@ spec:
               SLSKD_METRICS_NO_AUTH: true
               SLSKD_METRICS_URL: /metrics
               SLSKD_METRICS: true
+              SLSKD_NO_DISK_LOGGER: true
               SLSKD_NO_HTTPS: true
               SLSKD_NO_VERSION_CHECK: true
               SLSKD_REMOTE_CONFIGURATION: false
@@ -87,9 +88,9 @@ spec:
         path: /mnt/data_pool/data
       tmpfs:
         type: emptyDir
+        medium: Memory
+        sizeLimit: 32Mi
         globalMounts:
-          - path: /config/logs
-            subPath: logs
           - path: /tmp
             subPath: tmp
     route:

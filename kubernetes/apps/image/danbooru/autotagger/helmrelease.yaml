@@ -70,6 +70,8 @@ spec:
     persistence:
       tmpfs:
         type: emptyDir
+        medium: Memory
+        sizeLimit: 32Mi
         globalMounts:
           - path: /.cache
             subPath: cache

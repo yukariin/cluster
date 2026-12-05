@@ -64,12 +64,15 @@ spec:
         globalMounts:
           - path: /etc/searxng
             readOnly: true
-      cache:
+      tmpfs:
         type: emptyDir
+        medium: Memory
+        sizeLimit: 16Mi
         globalMounts:
+          - path: /tmp
+            subPath: tmp
           - path: /var/cache/searxng
-      tmp:
-        type: emptyDir
+            subPath: cache
     route:
       app:
         hostnames:

@@ -69,9 +69,9 @@ spec:
             subPath: torrents
       tmpfs:
         type: emptyDir
+        medium: Memory
+        sizeLimit: 32Mi
         globalMounts:
-          - path: /config/qBittorrent/logs
-            subPath: logs
           - path: /tmp
             subPath: tmp
     route:
