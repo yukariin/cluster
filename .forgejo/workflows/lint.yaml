@@ -9,11 +9,12 @@ on:
       - main
 
 concurrency:
-  group: ${{ forgejo.ref }}-${{ forgejo.workflow }}
+  group: ${{ forgejo.workflow }}-${{ forgejo.event.number || forgejo.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
+# permissions: unsupported in Forgejo — grant via repo Settings → Actions → Authorized Integrations
+# permissions:
+#   contents: read
 
 jobs:
   actionlint:
