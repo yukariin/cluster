@@ -22,10 +22,10 @@ spec:
       namespace: kopiur-system
       key: KOPIA_PASSWORD
   moverDefaults:
-    securityContext: &sc
+    securityContext:
       runAsUser: 568
       runAsGroup: 568
-    podSecurityContext: &psc
+    podSecurityContext:
       fsGroup: 568
       fsGroupChangePolicy: OnRootMismatch
     # Movers ran BestEffort (no resources) — Talos OOM killer's first victims under node memory pressure
@@ -37,10 +37,5 @@ spec:
     epoch:
       # epochs must close faster than index blobs pile up, or maintenance compacts nothing
       minDuration: 6h
-  server:
-    namespace: kopiur-system
-    readOnly: true
-    securityContext: *sc
-    podSecurityContext: *psc
   scheduleDefaults:
     timezone: Europe/Moscow
