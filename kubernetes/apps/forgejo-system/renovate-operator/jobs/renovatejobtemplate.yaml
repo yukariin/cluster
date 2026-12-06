@@ -20,7 +20,7 @@ spec:
       value: enabled
     - name: RENOVATE_REDIS_URL
       value: redis://renovate-operator-jobs-dragonfly:6379
-  image: ghcr.io/renovatebot/renovate:45.4.0@sha256:fee4fdbe137e25cfaa5f4a53f6be4869afae9fd6e32dc94c8855554d8f020f89
+  image: ghcr.io/renovatebot/renovate:45.16.3@sha256:6c84e7e51d517bddbb0f62c1c2d4dc5288c1d4ee6436a202b85155c981eca9e4
   parallelism: 1
   provider:
     name: forgejo
