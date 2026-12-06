@@ -352,6 +352,18 @@ configuration:
             - leases
     - level: None
       resources:
+        - group: discovery.k8s.io
+          resources:
+            - endpointslices
+        - group: ""
+          resources:
+            - endpoints
+      verbs:
+        - get
+        - list
+        - watch
+    - level: None
+      resources:
         - group: ""
           resources:
             - events
