@@ -70,6 +70,7 @@ spec:
           resources:
             requests:
               storage: 20Gi
+        useStrictSecurity: true
       route:
         enabled: true
         hostnames:
@@ -125,6 +126,7 @@ spec:
         extraArgs:
           promscrape.dropOriginalLabels: "true"
           promscrape.maxScrapeSize: 50MiB
+        useStrictSecurity: true
 
     vmalert:
       spec:
