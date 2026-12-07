@@ -10,6 +10,7 @@ spec:
     name: miroir
   interval: 1h
   values:
+    autoEvictAfter: 1h
     overcommitRatio: 1
     freeSpaceRatio: 1
     drbd:
