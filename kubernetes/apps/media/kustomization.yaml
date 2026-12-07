@@ -26,4 +26,5 @@ resources:
   - recyclarr/ks.yaml
   - slskd/ks.yaml
   - sonarr/ks.yaml
+  - trawl/ks.yaml
   - unpackerr/ks.yaml
