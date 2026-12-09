@@ -229,7 +229,7 @@ serviceSubnets:
 ---
 apiVersion: v1alpha1
 kind: KubeletConfig
-image: ghcr.io/siderolabs/kubelet:v1.37.3
+image: ghcr.io/siderolabs/kubelet:v1.37.4
 defaultRuntimeSeccompProfileEnabled: true
 config:
   crashLoopBackOff:
@@ -271,7 +271,7 @@ allowedKubernetesNamespaces:
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerConfig
-image: registry.k8s.io/kube-apiserver:v1.37.3
+image: registry.k8s.io/kube-apiserver:v1.37.4
 certExtraSANs:
   - k8s.internal
 extraArgs:
@@ -426,7 +426,7 @@ configuration:
 ---
 apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
-image: registry.k8s.io/kube-controller-manager:v1.37.3
+image: registry.k8s.io/kube-controller-manager:v1.37.4
 extraArgs:
   bind-address: 0.0.0.0
   feature-gates: HPAScaleToZero=true
@@ -434,7 +434,7 @@ extraArgs:
 ---
 apiVersion: v1alpha1
 kind: KubeSchedulerConfig
-image: registry.k8s.io/kube-scheduler:v1.37.3
+image: registry.k8s.io/kube-scheduler:v1.37.4
 config:
   profiles:
     - schedulerName: default-scheduler
@@ -463,7 +463,7 @@ enabled: false
 apiVersion: v1alpha1
 kind: KubeProxyConfig
 enabled: false
-image: registry.k8s.io/kube-proxy:v1.37.3
+image: registry.k8s.io/kube-proxy:v1.37.4
 
 ---
 # identical to what Talos generated from .cluster.secretboxEncryptionSecret
