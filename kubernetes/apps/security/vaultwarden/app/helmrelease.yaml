@@ -28,7 +28,7 @@ spec:
               SIGNUPS_ALLOWED: "false"
               SMTP_FROM_NAME: Vaultwarden
               SMTP_FROM: "vaultwarden@mistelinn.org"
-              SMTP_HOST: smtp-relay.network.svc.cluster.local
+              SMTP_HOST: smtp-relay.network.svc.cluster.local.
               SMTP_PORT: 25
               SMTP_SECURITY: "off"
               # Rightmost XFF entry outside the pod CIDR = client IP appended by envoy
