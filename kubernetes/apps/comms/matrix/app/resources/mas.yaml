@@ -16,7 +16,7 @@ email:
   reply_to: "No reply <noreply@mistelinn.org>"
   transport: smtp
   mode: plain
-  hostname: smtp-relay.network.svc.cluster.local
+  hostname: smtp-relay.network.svc.cluster.local.
   port: 25
 upstream_oauth2:
   providers:

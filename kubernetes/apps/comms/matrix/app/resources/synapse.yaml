@@ -33,7 +33,7 @@ database:
     sslkey: /var/run/secrets/postgresql/tls.key
     sslrootcert: /var/run/secrets/postgresql/ca.crt
 email:
-  smtp_host: smtp-relay.network.svc.cluster.local
+  smtp_host: smtp-relay.network.svc.cluster.local.
   smtp_port: 25
   enable_tls: false
   notif_from: "Matrix <noreply@mistelinn.org>"
