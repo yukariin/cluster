@@ -30,7 +30,7 @@ spec:
               ENABLE_PROXY_FIX: true
               # Backend; bootstrap only, v3 persists media-server config in DB
               MEDIASERVER_TYPE: navidrome
-              NAVIDROME_URL: http://navidrome.media.svc.cluster.local
+              NAVIDROME_URL: http://navidrome.media.svc.cluster.local.
               # DB; DSN carries no ssl params so client cert auth comes from libpq env
               POSTGRES_HOST: pooler-rw.database.svc
               POSTGRES_PORT: "5432"
