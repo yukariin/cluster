@@ -22,9 +22,9 @@ spec:
               tag: v1.1.0@sha256:d4896bf1426ed8a0b5fbcc33e7280e90a110b0c3f83c06ab78b9b5d0c1f7a1a4
             env:
               UN_RADARR_0_PATHS_0: /media/torrents/complete/radarr
-              UN_RADARR_0_URL: http://radarr.media.svc.cluster.local
+              UN_RADARR_0_URL: http://radarr
               UN_SONARR_0_PATHS_0: /media/torrents/complete/tv-sonarr
-              UN_SONARR_0_URL: http://sonarr.media.svc.cluster.local
+              UN_SONARR_0_URL: http://sonarr
             envFrom:
               - secretRef:
                   name: unpackerr-secret
