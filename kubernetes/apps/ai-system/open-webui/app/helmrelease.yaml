@@ -30,7 +30,7 @@ spec:
               # Models
               ENABLE_OLLAMA_API: "false"
               # bootstrap only; once set, connections live in the DB (Admin > Connections)
-              OPENAI_API_BASE_URL: http://litellm.ai-system.svc.cluster.local:4000/v1
+              OPENAI_API_BASE_URL: http://litellm:4000/v1
               OPENAI_API_KEY:
                 valueFrom:
                   secretKeyRef:
@@ -50,7 +50,7 @@ spec:
               # Search
               ENABLE_WEB_SEARCH: "true"
               WEB_SEARCH_ENGINE: searxng
-              SEARXNG_QUERY_URL: "http://searxng.ai-system.svc.cluster.local:8080/search?q=<query>"
+              SEARXNG_QUERY_URL: "http://searxng:8080/search?q=<query>"
               WEB_SEARCH_RESULT_COUNT: "5"
               WEB_SEARCH_CONCURRENT_REQUESTS: "5"
             envFrom:
