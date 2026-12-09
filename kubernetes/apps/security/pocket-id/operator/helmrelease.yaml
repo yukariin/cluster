@@ -66,7 +66,7 @@ spec:
               - name: envoy-external
                 namespace: network
           smtp:
-            host: smtp-relay.network.svc.cluster.local
+            host: smtp-relay.network.svc.cluster.local.
             port: 25
             from: pocket-id@mistelinn.org
             tls: none
