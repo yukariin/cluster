@@ -237,9 +237,9 @@ config:
   imageGCHighThresholdPercent: 65
   imageGCLowThresholdPercent: 50
   imageMaximumGCAge: 168h
-  maxParallelImagePulls: 3
   maxPods: 150
-  serializeImagePulls: false
+  # Serialize pulls to reduce disk contention with etcd.
+  serializeImagePulls: true
   shutdownGracePeriod: 120s
   shutdownGracePeriodCriticalPods: 60s
 
