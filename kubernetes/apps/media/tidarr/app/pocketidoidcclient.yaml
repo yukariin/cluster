@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/pocketid.internal/pocketidoidcclient_v1alpha1.json
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: tidarr
+spec:
+  launchUrl: https://tidarr.mistelinn.org
+  callbackUrls:
+    - https://tidarr.mistelinn.org/api/auth/oidc/callback
+  allowedUserGroups:
+    - name: users
+      namespace: security
+  pkceEnabled: true
+  skipConsent: true
+  secret:
+    keys:
+      clientID: OIDC_CLIENT_ID
+      clientSecret: OIDC_CLIENT_SECRET
+      issuerUrl: OIDC_ISSUER
