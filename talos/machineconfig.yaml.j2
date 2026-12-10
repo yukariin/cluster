@@ -102,6 +102,8 @@ params:
 
   # Virtual Memory Tuning
   vm.nr_hugepages: "1024" # PostgreSQL
+  vm.dirty_background_bytes: "67108864" # 64 MiB
+  vm.dirty_bytes: "268435456"          # 256 MiB
 
   # Network Performance Tuning
   net.core.default_qdisc: fq # Enable pacing and fair queueing for smoother flow control
