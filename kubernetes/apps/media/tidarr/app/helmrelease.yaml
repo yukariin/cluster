@@ -15,17 +15,41 @@ spec:
       app:
         annotations:
           reloader.stakater.com/auto: "true"
-        containers:
-          app:
-            image:
+        initContainers:
+          install-tiddl:
+            image: &image
               repository: docker.io/cstaelen/tidarr
               tag: 1.2.10@sha256:f3f374013c32e17e46cf8ea0cf93f6991c4ee423caceed9a87cacf91879eedc9
+            command:
+              - python
+              - -m
+              - pip
+              - install
+            args:
+              - --disable-pip-version-check
+              - --no-cache-dir
+              - --no-deps
+              - --upgrade
+              - --target=/opt/tiddl
+              # https://github.com/oskvr37/tiddl/pull/427
+              - https://github.com/luoshuu/tiddl/archive/a7739f736b9b46f06e33e7b8a4eb350ec840050a.tar.gz
+            env:
+              HOME: /opt/tiddl
+              TMPDIR: /opt/tiddl
+            securityContext: &sc
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+        containers:
+          app:
+            image: *image
             env:
               ENABLE_BEETS: true
               REPLAY_GAIN: true
               NAVIDROME_URL: "http://navidrome"
               NAVIDROME_PUBLIC_URL: https://navidrome.mistelinn.org
               OIDC_REDIRECT_URI: https://tidarr.mistelinn.org/api/auth/oidc/callback
+              PYTHONPATH: /opt/tiddl
               PORT: &port 8484
             envFrom:
               - secretRef:
@@ -45,10 +69,7 @@ spec:
                   timeoutSeconds: 5
                   failureThreshold: 3
               readiness: *probes
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities: {drop: ["ALL"]}
+            securityContext: *sc
             resources:
               requests:
                 cpu: 50m
@@ -65,25 +86,38 @@ spec:
     persistence:
       shared:
         existingClaim: "{{ .Release.Name }}"
-        globalMounts:
-          - path: /shared
-      media:
+        advancedMounts:
+          app:
+            app:
+              - path: /shared
+      music:
         type: nfs
         server: nas.internal
         path: /mnt/data_pool/data
-        globalMounts:
-          - path: /music
-            subPath: media/music
-          - path: /shared/nzb_downloads
-            subPath: tidarr
+        advancedMounts:
+          app:
+            app:
+              - path: /music
+                subPath: media/music
       processing:
         type: persistentVolumeClaim
         accessMode: ReadWriteOnce
         size: 5Gi
         storageClass: miroir-local
         suffix: processing
-        globalMounts:
-          - path: /shared/.processing
+        advancedMounts:
+          app:
+            app:
+              - path: /shared/.processing
+      tiddl:
+        type: emptyDir
+        advancedMounts:
+          app:
+            install-tiddl:
+              - path: /opt/tiddl
+            app:
+              - path: /opt/tiddl
+                readOnly: true
     route:
       app:
         hostnames:
