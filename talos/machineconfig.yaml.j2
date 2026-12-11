@@ -179,8 +179,6 @@ name: 20-customization
 content: |
   [plugins."io.containerd.cri.v1.images"]
     discard_unpacked_layers = false
-    # Limit per-image layer downloads to reduce peak I/O on the system NVMe.
-    max_concurrent_downloads = 1
   [plugins."io.containerd.cri.v1.runtime"]
     device_ownership_from_security_context = true
 
@@ -241,7 +239,7 @@ config:
   imageGCHighThresholdPercent: 65
   imageGCLowThresholdPercent: 50
   imageMaximumGCAge: 168h
-  #maxParallelImagePulls: 2
+  # maxParallelImagePulls: 2
   maxPods: 150
   serializeImagePulls: true
   shutdownGracePeriod: 120s
