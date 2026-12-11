@@ -51,6 +51,7 @@ spec:
               OIDC_REDIRECT_URI: https://tidarr.mistelinn.org/api/auth/oidc/callback
               PYTHONPATH: /opt/tiddl
               PORT: &port 8484
+              UMASK: "0002"
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
