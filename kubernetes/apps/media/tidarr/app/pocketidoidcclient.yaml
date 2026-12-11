@@ -6,6 +6,9 @@ metadata:
   name: tidarr
 spec:
   launchUrl: https://tidarr.mistelinn.org
+  logo:
+    logoUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/tidarr-dark.webp"
+    darkLogoUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/tidarr-light.webp"
   callbackUrls:
     - https://tidarr.mistelinn.org/api/auth/oidc/callback
   allowedUserGroups:
