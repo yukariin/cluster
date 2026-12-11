@@ -12,6 +12,7 @@ spec:
     - --lock_on_hashtags
     - --maxmemory=$(MAX_MEMORY)Mi
     - --proactor_threads=2
+    - --version_check=false
   env:
     - name: MAX_MEMORY
       valueFrom:
