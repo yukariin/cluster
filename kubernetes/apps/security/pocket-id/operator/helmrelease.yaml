@@ -35,10 +35,13 @@ spec:
           analyticsDisabled: true
           appUrl: "https://id.mistelinn.org"
           emailNotifications:
-            apiKeyExpiration: true
-            loginNotificationMode: browserRecognition
-            oneTimeAccessAsAdmin: true
             verificationMode: optional
+          # Remove after Pocket ID v3 migrates these settings to user preferences.
+          env:
+            - name: EMAIL_LOGIN_NOTIFICATION_MODE
+              value: browserRecognition
+            - name: EMAIL_API_KEY_EXPIRATION_ENABLED
+              value: "true"
           encryptionKey:
             valueFrom:
               secretKeyRef:
@@ -76,6 +79,7 @@ spec:
               - 10.42.0.0/16
           ui:
             sessionDuration: 1440 # 1 day
+          uiConfigDisabled: true
           userManagement:
             allowOwnAccountEdit: true
             allowUserSignups: "disabled"
