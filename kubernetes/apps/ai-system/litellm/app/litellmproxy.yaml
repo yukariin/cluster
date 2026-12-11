@@ -8,7 +8,7 @@ spec:
   # ≥1.105: 1.104 added a psycopg migration lock that hands Prisma's sslcert (the CA) to libpq
   # as a client cert; 1.105 translates it to sslrootcert
   # renovate: datasource=docker depName=ghcr.io/berriai/litellm versioning=loose
-  image: ghcr.io/berriai/litellm:1.113.1@sha256:e66ca4822ce39747f4e27137370bc426d49432d5f0097ea23dfc4aafa4980aab
+  image: ghcr.io/berriai/litellm:1.113.2@sha256:c4f105ce8091b5db83d35af2a6774002e446ee72b5969761be475cb9f096993a
   replicas: 1
   apiAccess:
     masterKeyRef:
