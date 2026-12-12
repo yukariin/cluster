@@ -1,0 +1,98 @@
+---
+plugins: musicbrainz embedart importadded fetchart lastgenre missing advancedrewrite
+
+art_filename: cover
+threaded: true
+per_disc_numbering: true
+id3v23: false
+asciify_paths: true
+
+ui:
+  color: false
+
+paths:
+  default: "%asciify{$albumartist}/$original_year - %asciify{$album}%aunique{}/$track. %asciify{$title}"
+  singleton: "%asciify{$albumartist}/$original_year - %asciify{$album}%aunique{}/$track. %asciify{$title}"
+  comp: Compilations/%asciify{$album}%aunique{}/$track. %asciify{$title}
+  albumtype_soundtrack: Soundtracks/%asciify{$album}%aunique{}/$track. %asciify{$title}
+
+import:
+  write: true
+  copy: false
+  move: false
+  resume: ask
+  incremental: false
+  quiet_fallback: asis
+  timid: false
+  duplicate_action: asis
+  log: /shared/beets/beet.log
+  languages:
+    - "en"
+  group_albums: false
+
+lastgenre:
+  auto: true
+  source: album
+  count: 5
+  force: false
+  keep_existing: true
+  canonical: false
+  title_case: true
+  fallback: ""
+  min_weight: 10
+
+match:
+  strong_rec_thresh: 0.15 # 0.04
+  medium_rec_thresh: 0.25 # 0.25
+  rec_gap_thresh: 0.25 # 0.25
+  max_rec:
+    missing_tracks: medium # medium
+    unmatched_tracks: medium # medium
+    track_length: medium
+    track_index: medium
+  distance_weights:
+    source: 2.0 # 2.0
+    artist: 3.0 # 3.0
+    album: 3.0 # 3.0
+    media: 1.0 # 1.0
+    mediums: 1.0 # 1.0
+    year: 1.0 # 1.0
+    country: 0.5 # 0.5
+    label: 0.5 # 0.5
+    catalognum: 0.5 # 0.5
+    albumdisambig: 0.5 # 0.5
+    album_id: 5.0 # 5.0
+    tracks: 2.0 # 2.0
+    missing_tracks: 0.9 # 0.9
+    unmatched_tracks: 0.6 # 0.6
+    track_title: 3.0 # 3.0
+    track_artist: 2.0 # 2.0
+    track_index: 1.0 # 1.0
+    track_length: 2.0 # 2.0
+    track_id: 5.0 # 5.0
+  preferred:
+    countries: [] # []
+    media: [] # []
+    original_year: true # no
+  ignored:
+    - "missing_tracks"
+    - "track_length"
+    - "unmatched_tracks"
+    - "track_index"
+  required: []
+  ignored_media: [] # []
+  ignore_data_tracks: true # yes
+  ignore_video_tracks: true # yes
+  track_length_grace: 10 # 10
+  track_length_max: 30 # 30
+
+embedart:
+  auto: false
+
+importadded:
+  preserve_mtimes: true
+  preserve_write_mtimes: true
+
+permissions:
+  file: 644
+  dir: 755

@@ -6,3 +6,13 @@ resources:
   - externalsecret.yaml
   - helmrelease.yaml
   - pocketidoidcclient.yaml
+
+configMapGenerator:
+  - name: tidarr-configmap
+    files:
+      - ./resources/beets-config.yml
+      - ./resources/tiddl-config.toml
+generatorOptions:
+  disableNameSuffixHash: true
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled

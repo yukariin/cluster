@@ -85,6 +85,18 @@ spec:
         fsGroup: 568
         fsGroupChangePolicy: OnRootMismatch
     persistence:
+      config:
+        type: configMap
+        name: "{{ .Release.Name }}-configmap"
+        advancedMounts:
+          app:
+            app:
+              - path: /shared/.tiddl/config.toml
+                subPath: tiddl-config.toml
+                readOnly: true
+              - path: /shared/beets-config.yml
+                subPath: beets-config.yml
+                readOnly: true
       shared:
         existingClaim: "{{ .Release.Name }}"
         advancedMounts:
