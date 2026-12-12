@@ -1,20 +1,24 @@
 ---
-plugins: musicbrainz embedart importadded fetchart lastgenre missing advancedrewrite
+plugins: musicbrainz embedart importadded fetchart lastgenre missing advancedrewrite inline
 
 art_filename: cover
 threaded: true
 per_disc_numbering: true
 id3v23: false
-asciify_paths: true
+asciify_paths: false
 
 ui:
   color: false
 
+item_fields:
+  realyear: min(original_year, year) if original_year and year else original_year or year
+  disc_prefix: >-
+    str(disc) if disctotal > 1 and disc else ""
+
 paths:
-  default: "%asciify{$albumartist}/$original_year - %asciify{$album}%aunique{}/$track. %asciify{$title}"
-  singleton: "%asciify{$albumartist}/$original_year - %asciify{$album}%aunique{}/$track. %asciify{$title}"
-  comp: Compilations/%asciify{$album}%aunique{}/$track. %asciify{$title}
-  albumtype_soundtrack: Soundtracks/%asciify{$album}%aunique{}/$track. %asciify{$title}
+  default: &picard "$albumartist/%if{$album,$album%if{$realyear, ($realyear)}/}$disc_prefix$track - $title"
+  singleton: *picard
+  comp: *picard
 
 import:
   write: true
@@ -72,8 +76,10 @@ match:
     track_id: 5.0 # 5.0
   preferred:
     countries: [] # []
-    media: [] # []
-    original_year: true # no
+    media:
+      - "Digital Media"
+      - "CD"
+    original_year: false
   ignored:
     - "missing_tracks"
     - "track_length"
