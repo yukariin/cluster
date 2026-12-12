@@ -102,8 +102,8 @@ params:
 
   # Virtual Memory Tuning
   vm.nr_hugepages: "1024" # PostgreSQL
-  vm.dirty_background_bytes: "67108864" # Start background writeback at 64 MiB to limit contention with etcd on shared NVMe.
-  vm.dirty_bytes: "268435456"           # Throttle writers at 256 MiB to limit dirty-page buildup.
+  vm.dirty_background_ratio: "5"
+  vm.dirty_ratio: "10"
 
   # Network Performance Tuning
   net.core.default_qdisc: fq # Enable pacing and fair queueing for smoother flow control
@@ -236,9 +236,9 @@ defaultRuntimeSeccompProfileEnabled: true
 config:
   crashLoopBackOff:
     maxContainerRestartPeriod: 60s
-  imageGCHighThresholdPercent: 65
-  imageGCLowThresholdPercent: 50
-  imageMaximumGCAge: 168h
+  imageGCHighThresholdPercent: 50
+  imageGCLowThresholdPercent: 40
+  imageMaximumGCAge: 48h
   # maxParallelImagePulls: 2
   maxPods: 150
   serializeImagePulls: true
