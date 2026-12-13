@@ -28,3 +28,12 @@ provisioning:
     match: "!system_disk && disk.model == 'Phison 1TB ESR01TBTCCZ-27J-2MS'"
   grow: true
   minSize: 640GiB
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: CRI
+provisioning:
+  diskSelector:
+    match: "!system_disk && disk.model == 'Phison 1TB ESR01TBTCCZ-27J-2MS'"
+  minSize: 100GiB
+  maxSize: 250GiB

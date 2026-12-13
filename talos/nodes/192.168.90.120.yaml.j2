@@ -28,3 +28,12 @@ provisioning:
     match: "!system_disk && disk.model == 'CT1000P310SSD8'"
   grow: true
   minSize: 640GiB
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: CRI
+provisioning:
+  diskSelector:
+    match: "!system_disk && disk.model == 'CT1000P310SSD8'"
+  minSize: 100GiB
+  maxSize: 250GiB
