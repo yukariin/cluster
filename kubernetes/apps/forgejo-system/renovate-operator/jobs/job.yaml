@@ -7,7 +7,6 @@ metadata:
 spec:
   discoveryFilters:
     - yukarin/*
-  # Skip scheduled Renovate starts during Kopiur backup hours
-  schedule: 20 1-7,9-15,17-23 * * *
+  schedule: 20 * * * *
   templateRef:
     name: default
