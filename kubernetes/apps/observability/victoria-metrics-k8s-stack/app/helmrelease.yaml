@@ -133,6 +133,21 @@ spec:
                       app.kubernetes.io/name: vmsingle
                   topologyKey: kubernetes.io/hostname
         scrapeInterval: 1m
+        inlineRelabelConfig:
+          - action: drop
+            source_labels:
+              - __name__
+            regex: (rest_client_(request_size_bytes|response_size_bytes|rate_limiter_duration_seconds)|workqueue_work_duration_seconds)_bucket
+          - action: labeldrop
+            regex: beta_kubernetes_io_.*
+          - action: labeldrop
+            regex: node(_role)?_kubernetes_io_.*
+          - action: labeldrop
+            regex: feature_node_kubernetes_io_.*
+          - action: labeldrop
+            regex: "extensions_talos_dev_.*"
+          - action: labeldrop
+            regex: kubernetes_io_(arch|hostname|os)
         extraArgs:
           # Hides dropped targets and pre-relabel labels on the targets page
           promscrape.dropOriginalLabels: "true"
@@ -272,8 +287,24 @@ spec:
         cadvisor:
           spec:
             metricRelabelConfigs:
-              - action: labeldrop
-                regex: "(id|name|uid)"
+              - &dropUid
+                # Helm replaces the default relabel list, so include the chart defaults here.
+                action: labeldrop
+                regex: (uid)
+              - &dropIdName
+                action: labeldrop
+                regex: (id|name)
+              - &dropRestClient
+                action: drop
+                source_labels:
+                  - __name__
+                regex: (rest_client_request_duration_seconds_bucket|rest_client_request_duration_seconds_sum|rest_client_request_duration_seconds_count)
+              # Unused kernel tunnel devices multiply network series for each pod.
+              - action: drop
+                sourceLabels:
+                  - __name__
+                  - interface
+                regex: "container_network_.+;(ip6tnl0|sit0|tunl0)"
               # Retain resource, network, OOM, and throttling panels and the Docker Hub alert.
               - action: keep
                 sourceLabels:
@@ -282,12 +313,19 @@ spec:
         probes:
           spec:
             metricRelabelConfigs:
-              - action: labeldrop
-                regex: "(id|name|uid)"
+              - *dropUid
+              - *dropIdName
+              - *dropRestClient
               - action: drop
                 sourceLabels:
                   - __name__
                 regex: "(prober_probe_duration_seconds|rest_client_request_duration_seconds)_(bucket|count|sum)"
+        kubelet:
+          spec:
+            metricRelabelConfigs:
+              - *dropUid
+              - *dropIdName
+              - *dropRestClient
 
     kubeApiServer:
       enabled: true
@@ -300,10 +338,6 @@ spec:
               tlsConfig:
                 caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
                 serverName: kubernetes
-              relabelConfigs:
-                - sourceLabels:
-                    - "__meta_kubernetes_endpoint_node_name"
-                  targetLabel: instance
               metricRelabelConfigs:
                 # Keep the latency SLI's 0.1s, 1s, 5s, 30s, and +Inf buckets for the Kubernetes mixin.
                 - action: drop
@@ -331,7 +365,7 @@ spec:
                 # Drop high cardinality labels
                 - action: drop
                   sourceLabels:
-                    - "__name__"
+                    - __name__
                   regex: ".*_bucket"
 
     kubeEtcd:
@@ -376,7 +410,7 @@ spec:
               - alert: DockerhubRateLimitRisk
                 annotations:
                   summary: There are {{ $value }} containers pulling from Dockerhub. This may lead to rate limiting.
-                expr: count(time() - container_last_seen{image=~"(docker.io).*",container!=""} < 30) > 100
+                expr: count(time() - container_last_seen{image=~"(docker.io).*",container!=""} < 90) > 100
                 labels:
                   severity: critical
       oom-rules:
