@@ -25,6 +25,7 @@ spec:
               - --auto-httproute
               - --enable-httproute
               - --enable-service
+            restartPolicy: Always
             resources:
               requests:
                 cpu: 10m
@@ -34,15 +35,16 @@ spec:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: {drop: ["ALL"]}
-            restartPolicy: Always
         containers:
           app:
             image:
               repository: ghcr.io/twin/gatus
               tag: v5.38.0@sha256:085ed63da963728965d00a3c78aa6167e3bf135218485b893201758e079e8415
             env:
-              GATUS_WEB_PORT: &port 80
               GATUS_CONFIG_PATH: /config
+              GATUS_DELAY_START_SECONDS: 5
+              GATUS_LOG_LEVEL: WARN
+              GATUS_WEB_PORT: &port 80
             probes:
               liveness: &probes
                 enabled: true
