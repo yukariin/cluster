@@ -39,14 +39,9 @@ spec:
           allowCrossNamespaceImport: true
 
     defaultDatasources:
-      grafanaOperator:
-        enabled: true
-        spec:
-          allowCrossNamespaceImport: true
       victoriametrics:
         datasources:
-          # uid `prometheus` is the ecosystem convention: upstream dashboards
-          # (flux2-monitoring-example, cloudnative-pg) hardcode it in panel refs
+          # The dashboard sync job reads the UID from this list.
           - name: VictoriaMetrics
             type: prometheus
             access: proxy
@@ -399,7 +394,6 @@ spec:
 
     grafana:
       enabled: false
-      forceDeployDatasource: true
 
     extraRules:
       dockerhub-rules:
