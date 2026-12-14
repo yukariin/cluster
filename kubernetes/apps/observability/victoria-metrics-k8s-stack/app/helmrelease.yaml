@@ -38,16 +38,6 @@ spec:
         spec:
           allowCrossNamespaceImport: true
 
-    defaultDatasources:
-      victoriametrics:
-        datasources:
-          # The dashboard sync job reads the UID from this list.
-          - name: VictoriaMetrics
-            type: prometheus
-            access: proxy
-            uid: prometheus
-            isDefault: true
-
     defaultRules:
       rules:
         etcdMemberCommunicationSlow:

@@ -37,7 +37,11 @@ spec:
     news:
       news_feed_enabled: "false"
     plugins:
+      disable_plugins: grafana-exploretraces-app,grafana-lokiexplore-app,grafana-metricsdrilldown-app,grafana-pyroscope-app
       plugin_admin_enabled: "false"
+      preinstall: victoriametrics-logs-datasource
+      # Bundled plugins cannot be replaced on the read-only root filesystem.
+      preinstall_auto_update: "false"
     security:
       angular_support_enabled: "true"
     server:
@@ -55,11 +59,6 @@ spec:
         spec:
           containers:
             - name: grafana
-              env:
-                # chart-provisioned GrafanaDatasource CRs declare no plugins,
-                # so the VM datasource plugins are installed here instead
-                - name: GF_INSTALL_PLUGINS
-                  value: victoriametrics-logs-datasource 0.26.3,victoriametrics-metrics-datasource 0.25.2
               envFrom:
                 - secretRef:
                     name: grafana-secret
