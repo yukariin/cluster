@@ -43,7 +43,7 @@ releases:
   - name: silence-operator
     namespace: observability
     chart: oci://gsoci.azurecr.io/charts/giantswarm/silence-operator
-    version: 0.22.0
+    version: 0.23.0
 
   - name: kopiur
     namespace: kopiur-system
