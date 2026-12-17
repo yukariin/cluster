@@ -2,12 +2,6 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   packageRules: [
     {
-      description: "Changelog for prompp",
-      matchPackageNames: ["/prompp/"],
-      changelogUrl: "https://github.com/deckhouse/prompp/blob/pp/CHANGELOG.md",
-      sourceUrl: "https://github.com/deckhouse/prompp",
-    },
-    {
       description: "Changelog for Spegel",
       matchPackageNames: ["/spegel/"],
       changelogUrl: "https://github.com/spegel-org/spegel/blob/main/CHANGELOG.md",
