@@ -1,0 +1,12 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/core/service_v1.json
+apiVersion: v1
+kind: Service
+metadata: {name: fluent-bit-talos, namespace: observability}
+spec:
+  clusterIP: 10.43.0.20
+  # Fluent Bit labels Talos records with the receiving pod's node name.
+  internalTrafficPolicy: Local
+  selector: {app.kubernetes.io/name: fluent-bit}
+  ports:
+    - {name: talos, port: 5170, protocol: TCP}

@@ -14,6 +14,11 @@ machine:
   features:
     diskQuotaSupport: true
 
+  logging:
+    destinations:
+      - endpoint: tcp://10.43.0.20:5170
+        format: json_lines
+
   token: '{{ ENV.MACHINE_TOKEN }}'
 
 cluster:
