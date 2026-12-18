@@ -84,6 +84,18 @@ spec:
           match talos.*
           set node ${NODE_NAME}
 
+        [FILTER]
+          name grep
+          match talos.*
+          logical_op and
+          exclude $talos-service ^machined$
+          exclude $msg match\swith\sservice\s"dashboard"
+
+        [FILTER]
+          name modify
+          match talos.*
+          rename talos-level level
+
       customParsers: |-
         [PARSER]
           name containerd
