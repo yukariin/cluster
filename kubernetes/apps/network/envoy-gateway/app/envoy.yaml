@@ -52,6 +52,82 @@ spec:
           type: Zstd
 
 ---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/envoyproxy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: envoy-waf
+spec:
+  concurrency: 4
+  logging:
+    level:
+      default: info
+  dynamicModules:
+    - name: composer
+      source:
+        type: Local
+        local:
+          path: /etc/envoy/dynamic-modules/libcomposer.so
+      # Go modules cannot be unloaded.
+      doNotClose: true
+      loadGlobally: false
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        replicas: 2
+        container:
+          image: mirror.gcr.io/envoyproxy/envoy:v1.40.2
+          resources:
+            requests:
+              # CRS evaluation
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+          env:
+            # Required by the CGO-based Coraza module
+            - name: GODEBUG
+              value: "cgocheck=0"
+          volumeMounts:
+            - name: dynamic-modules
+              mountPath: /etc/envoy/dynamic-modules
+              readOnly: true
+        pod:
+          volumes:
+            - name: dynamic-modules
+              image:
+                reference: ghcr.io/tetratelabs/built-on-envoy/composer:0.17.0
+                pullPolicy: IfNotPresent
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              matchLabelKeys:
+                - gateway.envoyproxy.io/owning-gateway-name
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/managed-by: envoy-gateway
+        strategy:
+          type: RollingUpdate
+          rollingUpdate:
+            maxSurge: 1
+            maxUnavailable: 0
+      envoyPDB:
+        minAvailable: 1
+      envoyService:
+        externalTrafficPolicy: Local
+  shutdown:
+    # Long-lived media streams can keep Envoy draining until the timeout.
+    # Cap that wait at 60s, even if a stream is still active.
+    drainTimeout: 60s
+  telemetry:
+    metrics:
+      prometheus:
+        compression:
+          type: Zstd
+
+---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/gatewayclass_v1.json
 apiVersion: gateway.networking.k8s.io/v1
 kind: GatewayClass
@@ -83,6 +159,10 @@ spec:
     annotations:
       external-dns.kubernetes.io/hostname: *hostname
       lbipam.cilium.io/ips: 192.168.100.80
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: envoy-waf
   listeners:
     - name: http
       protocol: HTTP

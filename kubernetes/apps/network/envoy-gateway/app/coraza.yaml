@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/envoyextensionpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: coraza-waf
+  namespace: network
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-external
+      sectionName: https
+  dynamicModule:
+    - name: composer
+      filterName: coraza-waf
+      config:
+        directives:
+          # Coraza's baseline. Everything below overrides it.
+          - Include @coraza.conf
+
+          - SecRuleEngine DetectionOnly # On
+          # Bytes of request body inspected, buffered in envoy.
+          - SecRequestBodyLimit 32768
+          - SecRequestBodyInMemoryLimit 32768
+          # Truncates a larger body instead of rejecting it with a 413.
+          - SecRequestBodyLimitAction ProcessPartial
+          - SecResponseBodyAccess Off
+          # Matches still reach the module's JSON log on stderr.
+          - SecAuditEngine Off
+
+          - Include @crs-setup.conf
+
+          # CRS defaults tx.allowed_methods to "GET HEAD POST OPTIONS" (901160).
+          # Matrix federation is PUT /_matrix/federation/v1/send/{txnId}, and
+          # 911100 scores 5 = the inbound threshold, so one PUT blocks at phase 1.
+          - SecAction "id:1002,phase:1,pass,nolog,setvar:tx.allowed_methods=GET HEAD POST OPTIONS PUT PATCH DELETE"
+
+          - Include @owasp_crs/*.conf
