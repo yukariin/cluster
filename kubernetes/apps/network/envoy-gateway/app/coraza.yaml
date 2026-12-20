@@ -44,30 +44,17 @@ spec:
             SecRule REQUEST_FILENAME "@streq /web/config.json"
             "t:none,ctl:ruleRemoveById=930130"
 
-          # 920420 (content type) fires on media uploads, which Matrix clients send as the file's own
-          # content type (often application/octet-stream). Cost: an upload on that path may use any content
-          # type.
+          # Matrix media uploads send arbitrary file content types (920420) and opaque/E2EE
+          # binary bodies, so allow any content type and skip body inspection on POST uploads.
           - >-
             SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
             "id:10002,phase:1,pass,t:none,nolog,chain"
-          - >-
-            SecRule REQUEST_FILENAME "@rx \A/_matrix/media/(?:r0|v3)/upload\z"
-            "t:none,ctl:ruleRemoveById=920420"
-
-          # Inspect binary Matrix uploads as raw bodies. CRS otherwise forces Coraza to
-          # parse the file bytes as form arguments, where they can trigger 942100.
-          - >-
-            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
-            "id:10003,phase:1,pass,t:none,nolog,chain"
           - >-
             SecRule REQUEST_METHOD "@streq POST"
             "t:none,chain"
           - >-
             SecRule REQUEST_FILENAME "@rx \A/_matrix/media/(?:r0|v3)/upload\z"
-            "t:none,chain"
-          - >-
-            SecRule REQUEST_HEADERS:Content-Type "@streq application/octet-stream"
-            "t:none,t:lowercase,ctl:requestBodyProcessor=RAW"
+            "t:none,ctl:ruleRemoveById=920420,ctl:requestBodyAccess=Off"
 
           # Element client loads /config.json when it opens, a filename on 930130's restricted list.
           - >-
@@ -86,7 +73,6 @@ spec:
             "t:none,chain"
           - >-
             SecRule REQUEST_FILENAME "@rx \A/_matrix/client/(?:r0|v3)/rooms/[^/]+/send/[^/]+/[^/]+\z"
-            "t:none,
-            ctl:ruleRemoveTargetById=943120;ARGS_NAMES:json.session_id"
+            "t:none,ctl:ruleRemoveTargetById=943120;ARGS_NAMES:json.session_id"
 
           - Include @owasp_crs/*.conf
