@@ -69,4 +69,12 @@ spec:
             SecRule REQUEST_HEADERS:Content-Type "@streq application/octet-stream"
             "t:none,t:lowercase,ctl:requestBodyProcessor=RAW"
 
+          # Element client loads /config.json when it opens, a filename on 930130's restricted list.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^element\.mistelinn\.org(?::\d+)?$"
+            "id:10004,phase:1,pass,t:none,nolog,chain"
+          - >-
+            SecRule REQUEST_FILENAME "@streq /config.json"
+            "t:none,ctl:ruleRemoveById=930130"
+
           - Include @owasp_crs/*.conf
