@@ -20,6 +20,11 @@ spec:
           - Include @coraza.conf
 
           - SecRuleEngine DetectionOnly # On
+          # Coraza expands msg/logdata macros before evaluating the rule (corazawaf/coraza#1675).
+          # Unset keys can produce warnings even when the rule never matches.
+          # Keep debug errors only. Composer logs CRS rule matches separately.
+          - SecDebugLogLevel 1
+
           # Bytes of request body inspected, buffered in envoy.
           - SecRequestBodyLimit 32768
           - SecRequestBodyInMemoryLimit 32768
