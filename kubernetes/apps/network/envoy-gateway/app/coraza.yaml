@@ -38,10 +38,35 @@ spec:
 
           # Jellyfin client loads /web/config.json when it opens, a filename on 930130's restricted list.
           - >-
-            SecRule REQUEST_HEADERS:Host "@rx ^jellyfin\.mistelinn\.org(?::\d+)?$"
-            "id:10001,phase:1,pass,nolog,t:none,chain"
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^jellyfin\.mistelinn\.org(?::\d+)?$"
+            "id:10001,phase:1,pass,t:none,nolog,chain"
           - >-
             SecRule REQUEST_FILENAME "@streq /web/config.json"
             "t:none,ctl:ruleRemoveById=930130"
+
+          # 920420 (content type) fires on media uploads, which Matrix clients send as the file's own
+          # content type (often application/octet-stream). Cost: an upload on that path may use any content
+          # type.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
+            "id:10002,phase:1,pass,t:none,nolog,chain"
+          - >-
+            SecRule REQUEST_FILENAME "@rx \A/_matrix/media/(?:r0|v3)/upload\z"
+            "t:none,ctl:ruleRemoveById=920420"
+
+          # Inspect binary Matrix uploads as raw bodies. CRS otherwise forces Coraza to
+          # parse the file bytes as form arguments, where they can trigger 942100.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
+            "id:10003,phase:1,pass,t:none,nolog,chain"
+          - >-
+            SecRule REQUEST_METHOD "@streq POST"
+            "t:none,chain"
+          - >-
+            SecRule REQUEST_FILENAME "@rx \A/_matrix/media/(?:r0|v3)/upload\z"
+            "t:none,chain"
+          - >-
+            SecRule REQUEST_HEADERS:Content-Type "@streq application/octet-stream"
+            "t:none,t:lowercase,ctl:requestBodyProcessor=RAW"
 
           - Include @owasp_crs/*.conf
