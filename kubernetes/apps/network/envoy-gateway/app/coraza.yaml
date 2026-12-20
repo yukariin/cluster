@@ -75,4 +75,10 @@ spec:
             SecRule REQUEST_FILENAME "@rx \A/_matrix/client/(?:r0|v3)/rooms/[^/]+/send/[^/]+/[^/]+\z"
             "t:none,ctl:ruleRemoveTargetById=943120;ARGS_NAMES:json.session_id"
 
+          # Matrix event IDs are "$" + base64 hash, which randomly start with MongoDB
+          # operators like "$ln"/"$lt"/"$or" (case-insensitive) and trip 942290.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
+            "id:10006,phase:1,pass,t:none,nolog,ctl:ruleRemoveById=942290"
+
           - Include @owasp_crs/*.conf
