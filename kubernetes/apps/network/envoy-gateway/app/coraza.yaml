@@ -77,4 +77,16 @@ spec:
             SecRule REQUEST_FILENAME "@streq /config.json"
             "t:none,ctl:ruleRemoveById=930130"
 
+          # 943120 fires on chat sends, with "session_id" in the JSON body (or a form field).
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
+            "id:10005,phase:1,pass,t:none,nolog,chain"
+          - >-
+            SecRule REQUEST_METHOD "@streq PUT"
+            "t:none,chain"
+          - >-
+            SecRule REQUEST_FILENAME "@rx \A/_matrix/client/(?:r0|v3)/rooms/[^/]+/send/[^/]+/[^/]+\z"
+            "t:none,
+            ctl:ruleRemoveTargetById=943120;ARGS_NAMES:json.session_id"
+
           - Include @owasp_crs/*.conf
