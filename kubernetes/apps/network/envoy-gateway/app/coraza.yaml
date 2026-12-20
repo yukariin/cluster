@@ -34,6 +34,14 @@ spec:
           # CRS defaults tx.allowed_methods to "GET HEAD POST OPTIONS" (901160).
           # Matrix federation is PUT /_matrix/federation/v1/send/{txnId}, and
           # 911100 scores 5 = the inbound threshold, so one PUT blocks at phase 1.
-          - SecAction "id:1002,phase:1,pass,nolog,setvar:tx.allowed_methods=GET HEAD POST OPTIONS PUT PATCH DELETE"
+          - SecAction "id:1002,phase:1,pass,nolog,setvar:'tx.allowed_methods=GET HEAD POST OPTIONS PUT PATCH DELETE'"
+
+          # Jellyfin client loads /web/config.json when it opens, a filename on 930130's restricted list.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx ^jellyfin\.mistelinn\.org(?::\d+)?$"
+            "id:10001,phase:1,pass,nolog,t:none,chain"
+          - >-
+            SecRule REQUEST_FILENAME "@streq /web/config.json"
+            "t:none,ctl:ruleRemoveById=930130"
 
           - Include @owasp_crs/*.conf
