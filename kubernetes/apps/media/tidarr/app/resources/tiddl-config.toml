@@ -24,7 +24,8 @@ debug = false
 
 # if you don't specify the template for a resource
 # then default template will be used.
-default = "{album.artist}/{album.title} ({album.date:%Y})/{item.number:02d} - {item.title}"
+# Keep alternate versions distinct when Tidal reuses a track number and title.
+default = "{album.artist}/{album.title} ({album.date:%Y})/{item.number:02d} - {item.title_version}"
 
 # track = "track/{album.artist}/{album.date:%Y} - {album.title}/{item.artist} - {item.title_version}"
 # album = "album/{album.artist}/{album.date:%Y} - {album.title}/{item.number:02d}. {item.title_version}"
