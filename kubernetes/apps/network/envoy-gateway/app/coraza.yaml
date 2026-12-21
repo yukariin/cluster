@@ -100,4 +100,10 @@ spec:
             SecRule REQUEST_FILENAME "@streq /_matrix/client/unstable/org.matrix.simplified_msc3575/sync"
             "t:none,ctl:ruleRemoveTargetById=930120;ARGS_NAMES:/^json\.extensions\.org\.matrix\.msc4262\.profiles\./"
 
+          # Jellyfin clients cap unknown/unlimited bitrates at 2147483647 (INT_MAX),
+          # tripping 942220 on PlaybackInfo, stream, and capability requests.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^jellyfin\.mistelinn\.org(?::\d+)?$"
+            "id:10008,phase:1,pass,t:none,nolog,ctl:ruleRemoveTargetById=942220;ARGS:/(?i)bitrate/"
+
           - Include @owasp_crs/*.conf
