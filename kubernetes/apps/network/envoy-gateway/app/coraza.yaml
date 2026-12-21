@@ -15,6 +15,8 @@ spec:
     - name: composer
       filterName: coraza-waf
       config:
+        metadata:
+          matched_rules: true
         directives:
           # Coraza's baseline. Everything below overrides it.
           - Include @coraza.conf
