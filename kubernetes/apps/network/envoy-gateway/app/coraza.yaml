@@ -88,4 +88,16 @@ spec:
             SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
             "id:10006,phase:1,pass,t:none,nolog,ctl:ruleRemoveById=942290"
 
+          # Matrix Sliding Sync JSON keys under extensions.org.matrix.msc4262.profiles.*
+          # contain ".profile", which trips 930120 (OS File Access Attempt).
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
+            "id:10007,phase:1,pass,t:none,nolog,chain"
+          - >-
+            SecRule REQUEST_METHOD "@streq POST"
+            "t:none,chain"
+          - >-
+            SecRule REQUEST_FILENAME "@streq /_matrix/client/unstable/org.matrix.simplified_msc3575/sync"
+            "t:none,ctl:ruleRemoveTargetById=930120;ARGS_NAMES:/^json\.extensions\.org\.matrix\.msc4262\.profiles\./"
+
           - Include @owasp_crs/*.conf
