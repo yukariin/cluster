@@ -18,3 +18,9 @@ spec:
       registryFilters:
         - ".*:latest$"
         - ".*:staging$"
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 160Mi
