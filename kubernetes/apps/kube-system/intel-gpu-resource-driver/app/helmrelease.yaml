@@ -25,3 +25,10 @@ spec:
       nodeSelector:
         # Label is managed by the Talos machine configuration.
         node.kubernetes.io/gpu: "true"
+
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
