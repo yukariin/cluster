@@ -11,9 +11,32 @@ spec:
   interval: 1h
   values:
     leaderElect: true
+
     serviceMonitor:
       enabled: true
     grafanaDashboard:
       enabled: true
+
+    certController:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 192Mi
+        limits:
+          memory: 256Mi
+
     webhook:
       replicaCount: 2
+      resources:
+        requests:
+          cpu: 10m
+          memory: 160Mi
+        limits:
+          memory: 256Mi
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 96Mi
+      limits:
+        memory: 128Mi
