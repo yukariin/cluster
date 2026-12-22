@@ -32,6 +32,8 @@ spec:
                 custom: true
                 spec:
                   httpGet:
+                    # Avoid /api/v1/status because it waits for GitHub update checks.
+                    # If GitHub is unreachable, liveness failures can restart the container.
                     path: /api/v1/settings/public
                     port: *port
                   initialDelaySeconds: 0
@@ -43,6 +45,12 @@ spec:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 10m
+                memory: 256Mi
+              limits:
+                memory: 512Mi
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
