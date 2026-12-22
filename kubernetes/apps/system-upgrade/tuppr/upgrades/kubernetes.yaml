@@ -9,16 +9,26 @@ spec:
     # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
     version: v1.37.4
   healthChecks:
+    - apiVersion: v1
+      kind: Node
+      description: All nodes Ready
+      expr: |-
+        status.conditions.exists(c, c.type == "Ready" && c.status == "True")
     - apiVersion: kopiur.home-operations.com/v1alpha1
       kind: Snapshot
-      expr: has(status.phase) && !(status.phase in ["Pending", "Running"])
+      expr: |-
+        has(status.phase) && !(status.phase in ["Pending", "Running"])
     - apiVersion: kopiur.home-operations.com/v1alpha1
       kind: Restore
-      expr: has(status.phase) && !(status.phase in ["Resolving", "Restoring"])
+      expr: |-
+        has(status.phase) && !(status.phase in ["Resolving", "Restoring"])
     - apiVersion: miroir.home-operations.com/v1alpha1
       kind: MiroirVolume
       description: Miroir volumes are ready and their data replicas are synchronized
-      expr: has(status.phase) && status.phase == "Ready"
+      expr: |-
+        has(status.phase) && status.phase == "Ready"
     - apiVersion: postgresql.cnpg.io/v1
       kind: Cluster
-      expr: status.conditions.exists(c, c.type == "Ready" && c.status == "True")
+      expr: |-
+        status.conditions.exists(c, c.type == "Ready" && c.status == "True") &&
+        status.readyInstances == object.spec.instances
