@@ -27,6 +27,7 @@ spec:
               # General
               TEMP_DIR: /tmp
               CLAP_ENABLED: "true"
+              CLAP_OTHER_FEATURES_CACHE_DIR: /cache
               ENABLE_PROXY_FIX: true
               # Backend; bootstrap only, v3 persists media-server config in DB
               MEDIASERVER_TYPE: navidrome
@@ -83,6 +84,7 @@ spec:
             env:
               <<: *env
               SERVICE_TYPE: worker
+              TEMP_DIR: /app/temp_audio
             envFrom: *envFrom
             resources:
               requests:
@@ -99,12 +101,27 @@ spec:
         fsGroup: 568
         fsGroupChangePolicy: OnRootMismatch
     persistence:
-      tmp:
+      cache:
         type: emptyDir
+      ivf-cache:
+        type: emptyDir
+        globalMounts:
+          - path: /app/ivf_cache
       plugins:
         type: emptyDir
         globalMounts:
           - path: /app/plugin/installed
+      temp-audio:
+        type: ephemeral
+        accessMode: ReadWriteOnce
+        size: 10Gi
+        storageClass: miroir-local
+        advancedMounts:
+          worker:
+            app:
+              - path: /app/temp_audio
+      tmp:
+        type: emptyDir
     route:
       app:
         hostnames:
