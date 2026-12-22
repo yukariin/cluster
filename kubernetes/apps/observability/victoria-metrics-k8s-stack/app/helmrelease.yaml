@@ -19,6 +19,10 @@ spec:
     victoria-metrics-operator:
       operator:
         enable_converter_ownership: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 128Mi
 
     defaultDashboards:
       defaultTimezone: browser
@@ -384,6 +388,22 @@ spec:
 
     grafana:
       enabled: false
+
+    prometheus-node-exporter:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 50Mi
+
+    kube-state-metrics:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 96Mi
+        limits:
+          memory: 256Mi
 
     extraRules:
       dockerhub-rules:
