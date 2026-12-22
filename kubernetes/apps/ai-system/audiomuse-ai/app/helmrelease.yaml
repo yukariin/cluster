@@ -44,9 +44,17 @@ spec:
               PGSSLROOTCERT: /var/run/secrets/postgres-server-ca/ca.crt
               # Providers
               AI_MODEL_PROVIDER: NONE
+              # OIDC
+              OIDC_ENABLED: true
+              OIDC_REDIRECT_URI: https://muse.mistelinn.org/auth/oidc/callback
+              OIDC_SCOPES: openid profile email groups
+              OIDC_USER_GROUP: users
+              OIDC_ADMIN_GROUP: admins
             envFrom: &envFrom
               - secretRef:
                   name: audiomuse-ai-secret
+              - secretRef:
+                  name: audiomuse-ai-oidc-credentials
             probes:
               liveness: &probes
                 enabled: true
