@@ -42,6 +42,13 @@ spec:
           - name: envoy-internal
             namespace: network
 
+    resources:
+      requests:
+        cpu: 10m
+        memory: 96Mi
+      limits:
+        memory: 256Mi
+
   valuesFrom:
     - kind: Secret
       name: renovate-operator-oidc-credentials
