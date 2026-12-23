@@ -24,6 +24,17 @@
       schedule: ["before 6am on Monday"],
     },
     {
+      description: "Auto-merge Danbooru image digests weekly",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/danbooru/danbooru"],
+      matchUpdateTypes: ["digest"],
+      automerge: true,
+      automergeType: "pr",
+      ignoreTests: false,
+      schedule: ["* 0-5 * * 1"],
+      updateNotScheduled: false,
+    },
+    {
       description: "Auto-merge GitHub Actions",
       matchManagers: ["github-actions"],
       automerge: true,
