@@ -119,4 +119,16 @@ spec:
             SecRule REQUEST_FILENAME "@rx \A/hook/[0-9a-f]{64}\z"
             "t:none,ctl:requestBodyAccess=Off"
 
+          # Matrix E2EE key backup JSON includes a "forwarded_count" field, which Coraza
+          # flattens to "...forwarded_count" and matches ".forward" in 930120.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
+            "id:10010,phase:1,pass,t:none,nolog,chain"
+          - >-
+            SecRule REQUEST_METHOD "@streq PUT"
+            "t:none,chain"
+          - >-
+            SecRule REQUEST_FILENAME "@rx \A/_matrix/client/(?:r0|v3)/room_keys/keys(?:/|\z)"
+            "t:none,ctl:ruleRemoveTargetById=930120;ARGS_NAMES:/\.forwarded_count$/"
+
           - Include @owasp_crs/*.conf
