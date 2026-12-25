@@ -79,6 +79,12 @@ spec:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
               capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 50m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
           openresty:
             image: *image
             args:
@@ -102,6 +108,12 @@ spec:
               readiness: *nginxProbes
             lifecycle: *lifecycle
             securityContext: *sc
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
       migrate-hook:
         type: job
         annotations:
@@ -130,6 +142,12 @@ spec:
             env: *env
             envFrom: *envFrom
             securityContext: *sc
+            resources:
+              requests:
+                cpu: 10m
+                memory: 192Mi
+              limits:
+                memory: 384Mi
       job:
         annotations: *annotations
         containers:
@@ -166,6 +184,12 @@ spec:
                   failureThreshold: 3
               readiness: *jobProbes
             securityContext: *sc
+            resources:
+              requests:
+                cpu: 20m
+                memory: 384Mi
+              limits:
+                memory: 640Mi
     defaultPodOptions:
       securityContext:
         runAsNonRoot: true
