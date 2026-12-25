@@ -23,3 +23,11 @@ spec:
     wal:
       compression: zstd
   retentionPolicy: 7d
+  instanceSidecarConfiguration:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        cpu: "1"
+        memory: 512Mi
