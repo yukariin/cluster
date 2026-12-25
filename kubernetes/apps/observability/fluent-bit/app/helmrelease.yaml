@@ -131,3 +131,9 @@ spec:
     dashboards:
       enabled: true
     logLevel: warn
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
