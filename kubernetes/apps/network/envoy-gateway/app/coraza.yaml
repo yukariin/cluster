@@ -21,7 +21,7 @@ spec:
           # Coraza's baseline. Everything below overrides it.
           - Include @coraza.conf
 
-          - SecRuleEngine DetectionOnly # On
+          - SecRuleEngine On # DetectionOnly
           # Coraza expands msg/logdata macros before evaluating the rule (corazawaf/coraza#1675).
           # Unset keys can produce warnings even when the rule never matches.
           # Keep debug errors only. Composer logs CRS rule matches separately.
