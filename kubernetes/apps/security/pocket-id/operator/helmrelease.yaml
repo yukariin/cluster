@@ -64,7 +64,8 @@ spec:
             name: pocket-id
             annotations:
               gatus.home-operations.com/endpoint: |-
-                conditions: ["[STATUS] == 200", "len([BODY]) > 0"]
+                url: "https://id.mistelinn.org/healthz"
+                conditions: ["[STATUS] == 204"]
             parentRefs:
               - name: envoy-external
                 namespace: network
