@@ -96,8 +96,9 @@ metadata:
   name: matrix-rtc
   annotations:
     gatus.home-operations.com/endpoint: |-
-      url: "https://rtc.mistelinn.org/sfu/get"
-      conditions: ["[STATUS] == 405"]
+      url: "https://rtc.mistelinn.org/"
+      method: HEAD
+      conditions: ["[STATUS] == 200"]
 spec:
   parentRefs:
     - {name: envoy-external, namespace: network}
