@@ -73,7 +73,8 @@ metadata:
   name: matrix-element
   annotations:
     gatus.home-operations.com/endpoint: |-
-      conditions: ["[STATUS] == 200", "len([BODY]) > 0"]
+      method: HEAD
+      conditions: ["[STATUS] == 200"]
 spec:
   parentRefs:
     - {name: envoy-external, namespace: network}

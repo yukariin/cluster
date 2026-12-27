@@ -6,6 +6,7 @@ metadata:
   name: flux-webhook
   annotations:
     gatus.home-operations.com/endpoint: |-
+      interval: 5m
       conditions: ["[STATUS] == 404"]
 spec:
   parentRefs:
