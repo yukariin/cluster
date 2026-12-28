@@ -13,6 +13,12 @@ spec:
     operator:
       replicas: 2
 
+    workloads:
+      namespaces:
+        - security
+      persistentVolumeClaims: false
+      podDisruptionBudgets: false
+
     metrics:
       enabled: true
       serviceMonitor:
@@ -36,12 +42,6 @@ spec:
           appUrl: "https://id.mistelinn.org"
           emailNotifications:
             verificationMode: optional
-          # Remove after Pocket ID v3 migrates these settings to user preferences.
-          env:
-            - name: EMAIL_LOGIN_NOTIFICATION_MODE
-              value: browserRecognition
-            - name: EMAIL_API_KEY_EXPIRATION_ENABLED
-              value: "true"
           encryptionKey:
             valueFrom:
               secretKeyRef:
