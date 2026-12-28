@@ -17,10 +17,20 @@ server:
   limiter: true
   public_instance: false
 
-# Engines that geo/reputation-block our egress: duckduckgo (html) → CAPTCHA,
-# brave → 429, startpage → captcha-block.
-# duckduckgo web (lite endpoint) isn't challenged.
 engines:
+  - name: bing
+    disabled: false
+  - name: mwmbl
+    disabled: false
+  - name: stackoverflow
+    disabled: false
+  - name: hackernews
+    disabled: false
+  - name: github
+    disabled: false
+  - name: arxiv
+    disabled: false
+  # DuckDuckGo HTML and Startpage returned CAPTCHAs. Brave returned HTTP 429.
   - name: duckduckgo
     disabled: true
   - name: duckduckgo web
