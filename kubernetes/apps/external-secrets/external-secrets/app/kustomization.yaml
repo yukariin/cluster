@@ -6,4 +6,3 @@ resources:
   - clustersecretstore.yaml
   - grafanadashboard.yaml
   - helmrelease.yaml
-  - ocirepository.yaml

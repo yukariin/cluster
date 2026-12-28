@@ -6,7 +6,6 @@ resources:
   - externalsecret.yaml
   - helmrelease.yaml
   - httproutes.yaml
-  - ocirepository.yaml
   - pocketidoidcclient.yaml
   - pushsecret.yaml
 configMapGenerator:

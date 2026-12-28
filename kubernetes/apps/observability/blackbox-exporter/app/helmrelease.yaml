@@ -5,9 +5,13 @@ kind: HelmRelease
 metadata:
   name: &app blackbox-exporter
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: blackbox-exporter
+    spec:
+      interval: 15m
+      ref:
+        tag: 13.0.0
+      url: oci://ghcr.io/prometheus-community/charts/prometheus-blackbox-exporter
   interval: 1h
   values:
     fullnameOverride: *app

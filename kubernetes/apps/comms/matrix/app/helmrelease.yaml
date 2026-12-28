@@ -5,9 +5,13 @@ kind: HelmRelease
 metadata:
   name: matrix
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: matrix
+    spec:
+      interval: 15m
+      ref:
+        tag: 26.12.4
+      url: oci://ghcr.io/element-hq/ess-helm/matrix-stack
   interval: 1h
   timeout: 15m
   values:

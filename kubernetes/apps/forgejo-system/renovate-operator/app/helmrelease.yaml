@@ -5,9 +5,13 @@ kind: HelmRelease
 metadata:
   name: &app renovate-operator
 spec:
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: renovate-operator
+    spec:
+      interval: 15m
+      ref:
+        tag: 7.2.0
+      url: oci://ghcr.io/mogenius/helm-charts/renovate-operator
   interval: 1h
   values:
     fullnameOverride: *app
