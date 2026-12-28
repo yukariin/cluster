@@ -8,6 +8,9 @@ ObjectStore configuration first. As checked in Git on 2026-10-29, the production
 cluster has two instances, uses the barman-cloud plugin, and its recovery
 bootstrap has no fixed `recoveryTarget`.
 
+Production data and WAL use separate `miroir-local` claims. Check both storage
+settings and available capacity when sizing an isolated restore.
+
 The August drill failed when `targetTLI: "1"` selected a timeline with no retained
 base backup. Omitting a recovery target restored through the available history
 to the latest recoverable point. Select PITR/timeline settings from the requested
