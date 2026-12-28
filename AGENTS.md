@@ -43,3 +43,16 @@ This is a live homelab GitOps repository. Read `README.md` for architecture and
 Treat incident findings as dated evidence. Verify current versions, manifests,
 and live state before reusing a workaround. Keep canonical runbooks in `docs/`;
 link to them rather than maintaining duplicate procedures.
+
+## Knowledge maintenance
+
+- When a task reveals incorrect, outdated, or missing operational guidance,
+  fix it at the source if editing is in scope. For review-only tasks, report
+  the discrepancy and the proposed correction.
+- Record verified, reusable guidance. Date observations and name the versions
+  checked when behavior depends on them. Mark superseded findings as historical.
+- Update the existing skill, reference, or canonical runbook first. Link to
+  canonical procedures from skills so they have one place to stay current.
+- Keep private operational knowledge in local skills.
+- Follow the same editing, commit, and push authorization rules for guidance
+  changes as for other repository changes.
