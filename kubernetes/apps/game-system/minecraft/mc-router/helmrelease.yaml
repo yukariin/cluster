@@ -11,7 +11,7 @@ spec:
     spec:
       interval: 1h
       ref:
-        tag: 1.5.2
+        tag: 1.6.0
       url: oci://ghcr.io/itzg/minecraft-server-charts/mc-router
   values:
     services:
