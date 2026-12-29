@@ -43,6 +43,54 @@ spec:
           # 911100 scores 5 = the inbound threshold, so one PUT blocks at phase 1.
           - SecAction "id:1002,phase:1,pass,nolog,setvar:'tx.allowed_methods=GET HEAD POST OPTIONS PUT PATCH DELETE'"
 
+          # --- Matrix ---
+
+          # Event IDs are "$" + base64 hash, which randomly start with MongoDB operators
+          # like "$ln"/"$lt"/"$or" (case-insensitive) and trip 942290 (Synapse uses Postgres).
+          # Coraza also flattens nested JSON keys with dots ("json.a.b"), so keys like
+          # ".profile" (Sliding Sync) or ".forwarded_count" (E2EE key backups) trip 930120
+          # (OS File Access Attempt) on ARGS_NAMES while leaving ARGS values inspected.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
+            "id:10006,phase:1,pass,t:none,nolog,ctl:ruleRemoveById=942290,ctl:ruleRemoveTargetById=930120;ARGS_NAMES"
+
+          # Media uploads send arbitrary file content types (920420) and opaque/E2EE
+          # binary bodies that trigger false positives across body rules, so allow any
+          # content type and skip body inspection on POST uploads.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
+            "id:10002,phase:1,pass,t:none,nolog,chain"
+          - >-
+            SecRule REQUEST_METHOD "@streq POST" "t:none,chain"
+          - >-
+            SecRule REQUEST_FILENAME "@rx \A/_matrix/media/(?:r0|v3)/upload\z"
+            "t:none,ctl:ruleRemoveById=920420,ctl:requestBodyAccess=Off"
+
+          # 943120 (Session Fixation) fires on chat sends with "session_id" in the JSON body.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
+            "id:10005,phase:1,pass,t:none,nolog,chain"
+          - >-
+            SecRule REQUEST_METHOD "@streq PUT" "t:none,chain"
+          - >-
+            SecRule REQUEST_FILENAME "@rx \A/_matrix/client/(?:r0|v3)/rooms/[^/]+/send/[^/]+/[^/]+\z"
+            "t:none,ctl:ruleRemoveTargetById=943120;ARGS_NAMES:json.session_id"
+
+          # Federation /send PDUs carry arbitrary user-authored chat content (markdown,
+          # code blocks, HTML) that trips generic injection heuristics (932130, 932235,
+          # 942190, etc.). The sending homeserver signs each request/PDU and Synapse
+          # verifies the signatures, so skip body inspection on federation sends.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
+            "id:10011,phase:1,pass,t:none,nolog,chain"
+          - >-
+            SecRule REQUEST_METHOD "@streq PUT" "t:none,chain"
+          - >-
+            SecRule REQUEST_FILENAME "@rx \A/_matrix/federation/v1/send/[^/]+\z"
+            "t:none,ctl:requestBodyAccess=Off"
+
+          # --- Jellyfin ---
+
           # Jellyfin client loads /web/config.json when it opens, a filename on 930130's restricted list.
           - >-
             SecRule REQUEST_HEADERS:Host "@rx (?i)^jellyfin\.mistelinn\.org(?::\d+)?$"
@@ -51,17 +99,13 @@ spec:
             SecRule REQUEST_FILENAME "@streq /web/config.json"
             "t:none,ctl:ruleRemoveById=930130"
 
-          # Matrix media uploads send arbitrary file content types (920420) and opaque/E2EE
-          # binary bodies, so allow any content type and skip body inspection on POST uploads.
+          # Jellyfin clients cap unknown/unlimited bitrates at 2147483647 (INT_MAX),
+          # tripping 942220 on PlaybackInfo, stream, and capability requests.
           - >-
-            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
-            "id:10002,phase:1,pass,t:none,nolog,chain"
-          - >-
-            SecRule REQUEST_METHOD "@streq POST"
-            "t:none,chain"
-          - >-
-            SecRule REQUEST_FILENAME "@rx \A/_matrix/media/(?:r0|v3)/upload\z"
-            "t:none,ctl:ruleRemoveById=920420,ctl:requestBodyAccess=Off"
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^jellyfin\.mistelinn\.org(?::\d+)?$"
+            "id:10008,phase:1,pass,t:none,nolog,ctl:ruleRemoveTargetById=942220;ARGS:/(?i)bitrate/"
+
+          # --- Element ---
 
           # Element client loads /config.json when it opens, a filename on 930130's restricted list.
           - >-
@@ -71,40 +115,7 @@ spec:
             SecRule REQUEST_FILENAME "@streq /config.json"
             "t:none,ctl:ruleRemoveById=930130"
 
-          # 943120 fires on chat sends, with "session_id" in the JSON body (or a form field).
-          - >-
-            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
-            "id:10005,phase:1,pass,t:none,nolog,chain"
-          - >-
-            SecRule REQUEST_METHOD "@streq PUT"
-            "t:none,chain"
-          - >-
-            SecRule REQUEST_FILENAME "@rx \A/_matrix/client/(?:r0|v3)/rooms/[^/]+/send/[^/]+/[^/]+\z"
-            "t:none,ctl:ruleRemoveTargetById=943120;ARGS_NAMES:json.session_id"
-
-          # Matrix event IDs are "$" + base64 hash, which randomly start with MongoDB
-          # operators like "$ln"/"$lt"/"$or" (case-insensitive) and trip 942290.
-          - >-
-            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
-            "id:10006,phase:1,pass,t:none,nolog,ctl:ruleRemoveById=942290"
-
-          # Matrix Sliding Sync JSON keys under extensions.org.matrix.msc4262.profiles.*
-          # contain ".profile", which trips 930120 (OS File Access Attempt).
-          - >-
-            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
-            "id:10007,phase:1,pass,t:none,nolog,chain"
-          - >-
-            SecRule REQUEST_METHOD "@streq POST"
-            "t:none,chain"
-          - >-
-            SecRule REQUEST_FILENAME "@streq /_matrix/client/unstable/org.matrix.simplified_msc3575/sync"
-            "t:none,ctl:ruleRemoveTargetById=930120;ARGS_NAMES:/^json\.extensions\.org\.matrix\.msc4262\.profiles\./"
-
-          # Jellyfin clients cap unknown/unlimited bitrates at 2147483647 (INT_MAX),
-          # tripping 942220 on PlaybackInfo, stream, and capability requests.
-          - >-
-            SecRule REQUEST_HEADERS:Host "@rx (?i)^jellyfin\.mistelinn\.org(?::\d+)?$"
-            "id:10008,phase:1,pass,t:none,nolog,ctl:ruleRemoveTargetById=942220;ARGS:/(?i)bitrate/"
+          # --- Flux ---
 
           # Flux webhook payloads carry arbitrary repo filenames and commit messages that
           # trip CRS body rules (LFI/SQLi/RCE). Flux verifies the HMAC signature itself,
@@ -113,39 +124,9 @@ spec:
             SecRule REQUEST_HEADERS:Host "@rx (?i)^flux-receiver\.mistelinn\.org(?::\d+)?$"
             "id:10009,phase:1,pass,t:none,nolog,chain"
           - >-
-            SecRule REQUEST_METHOD "@streq POST"
-            "t:none,chain"
+            SecRule REQUEST_METHOD "@streq POST" "t:none,chain"
           - >-
             SecRule REQUEST_FILENAME "@rx \A/hook/[0-9a-f]{64}\z"
             "t:none,ctl:requestBodyAccess=Off"
-
-          # Matrix E2EE key backup JSON includes a "forwarded_count" field, which Coraza
-          # flattens to "...forwarded_count" and matches ".forward" in 930120.
-          - >-
-            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
-            "id:10010,phase:1,pass,t:none,nolog,chain"
-          - >-
-            SecRule REQUEST_METHOD "@streq PUT"
-            "t:none,chain"
-          - >-
-            SecRule REQUEST_FILENAME "@rx \A/_matrix/client/(?:r0|v3)/room_keys/keys(?:/|\z)"
-            "t:none,ctl:ruleRemoveTargetById=930120;ARGS_NAMES:/\.forwarded_count$/"
-
-          # Matrix federation /send PDUs carry arbitrary signed chat content (e.g. maubot
-          # posting GitHub PR notices). CRS 932130 (Unix shell expression), 942190
-          # (MSSQL), and 932235 (Unix command injection) false-positive on ordinary
-          # markdown — "> blockquote", `backticks`, and code spans quoting shell-like
-          # text (observed 2026-12-28 on CRS 4.25.3). The sending homeserver signs PDUs
-          # and Synapse verifies signatures, so drop these generic injection heuristics
-          # on federation sends.
-          - >-
-            SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
-            "id:10011,phase:1,pass,t:none,nolog,chain"
-          - >-
-            SecRule REQUEST_METHOD "@streq PUT"
-            "t:none,chain"
-          - >-
-            SecRule REQUEST_FILENAME "@rx \A/_matrix/federation/v1/send/[^/]+\z"
-            "t:none,ctl:ruleRemoveById=932130,ctl:ruleRemoveById=942190,ctl:ruleRemoveById=932235"
 
           - Include @owasp_crs/*.conf
