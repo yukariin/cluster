@@ -21,10 +21,9 @@ spec:
 
     resources:
       requests:
-        cpu: 15m
+        cpu: 32m
         memory: 128Mi
       limits:
-        cpu: 100m
         memory: 256Mi
 
     replicaCount: 2

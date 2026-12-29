@@ -45,7 +45,10 @@ spec:
               capabilities: {drop: ["ALL"]}
             resources:
               requests:
-                cpu: 10m
+                cpu: 64m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
         initContainers:
           ytdlp-updates:
             image: *img

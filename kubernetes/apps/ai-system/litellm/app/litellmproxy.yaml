@@ -110,7 +110,7 @@ spec:
   resources:
     requests:
       cpu: 25m
-      memory: 512Mi
+      memory: 1Gi
     limits:
       memory: 2Gi
   podSecurityContext:

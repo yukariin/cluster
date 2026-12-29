@@ -24,3 +24,9 @@ spec:
       enabled: true
     serviceMonitor:
       enabled: true
+    resources:
+      requests:
+        cpu: 32m
+        memory: 64Mi
+      limits:
+        memory: 128Mi
