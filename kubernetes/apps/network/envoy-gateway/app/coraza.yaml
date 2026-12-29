@@ -132,10 +132,12 @@ spec:
             "t:none,ctl:ruleRemoveTargetById=930120;ARGS_NAMES:/\.forwarded_count$/"
 
           # Matrix federation /send PDUs carry arbitrary signed chat content (e.g. maubot
-          # posting GitHub PR notices). CRS 932130 (Unix shell expression) and 942190
-          # (MSSQL) false-positive on ordinary markdown — "> blockquote" and `backticks`.
-          # The sending homeserver signs PDUs and Synapse verifies signatures, so drop
-          # these two generic injection heuristics on federation sends.
+          # posting GitHub PR notices). CRS 932130 (Unix shell expression), 942190
+          # (MSSQL), and 932235 (Unix command injection) false-positive on ordinary
+          # markdown — "> blockquote", `backticks`, and code spans quoting shell-like
+          # text (observed 2026-12-28 on CRS 4.25.3). The sending homeserver signs PDUs
+          # and Synapse verifies signatures, so drop these generic injection heuristics
+          # on federation sends.
           - >-
             SecRule REQUEST_HEADERS:Host "@rx (?i)^matrix\.mistelinn\.org(?::\d+)?$"
             "id:10011,phase:1,pass,t:none,nolog,chain"
@@ -144,6 +146,6 @@ spec:
             "t:none,chain"
           - >-
             SecRule REQUEST_FILENAME "@rx \A/_matrix/federation/v1/send/[^/]+\z"
-            "t:none,ctl:ruleRemoveById=932130,ctl:ruleRemoveById=942190"
+            "t:none,ctl:ruleRemoveById=932130,ctl:ruleRemoveById=942190,ctl:ruleRemoveById=932235"
 
           - Include @owasp_crs/*.conf
