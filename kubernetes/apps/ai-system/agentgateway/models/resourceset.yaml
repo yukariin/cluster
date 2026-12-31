@@ -7,6 +7,10 @@ metadata:
 spec:
   inputs:
     - api: OpenAI
+      model: gemini-helium
+    - api: OpenAI
+      model: gemini-4-neon
+    - api: OpenAI
       model: gpt-6-luna
     - api: OpenAI
       model: gpt-6.1-sol
