@@ -24,13 +24,8 @@ spec:
             image:
               repository: ghcr.io/eleboucher/memini
             env:
-              MEMINI_API_KEY:
-                valueFrom:
-                  secretKeyRef:
-                    name: memini-secret
-                    key: MEMINI_API_KEY
-              MEMINI_BACKEND: postgres
               MEMINI_CLIENT_DEFAULTS: "{\"namespace_scope\":\"owner_tree\"}"
+              # Embedder
               MEMINI_EMBED_BASE_URL: http://qwen3-embedding.ai-system.svc:8080/v1
               MEMINI_EMBED_CONTEXT_TOKENS: "4096"
               MEMINI_EMBED_DIMS: "1024"
@@ -39,12 +34,26 @@ spec:
               MEMINI_EMBED_MAX_CONCURRENCY: "1"
               MEMINI_EMBED_MODEL: qwen3-embedding
               MEMINI_EMBED_QUERY_PREFIX: "Instruct: Given a user message, retrieve relevant past memories\nQuery: "
+              MEMINI_RECALL_EMBED_TIMEOUT: "20s"
+              # Reranker
+              MEMINI_RERANK: http://gte-reranker.ai-system.svc:8080/v1
+              MEMINI_RERANK_MAX_BATCH_CHARS: "120000"
+              MEMINI_RERANK_MAX_DOC_CHARS: "1200"
+              MEMINI_RERANK_MODEL: gte-reranker
+              MEMINI_RERANK_POOL: "8"
+              MEMINI_RERANK_TIMEOUT: "20s"
+              # DB backend
+              MEMINI_BACKEND: postgres
               MEMINI_POSTGRES_DSN:
                 valueFrom:
                   configMapKeyRef:
                     name: memini-postgres
                     key: url
-              MEMINI_RECALL_EMBED_TIMEOUT: 5s
+              MEMINI_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: memini-secret
+                    key: MEMINI_API_KEY
             resources:
               requests:
                 cpu: 25m
