@@ -30,12 +30,7 @@ spec:
               # Models
               ENABLE_OLLAMA_API: "false"
               # bootstrap only; once set, connections live in the DB (Admin > Connections)
-              OPENAI_API_BASE_URL: http://litellm:4000/v1
-              OPENAI_API_KEY:
-                valueFrom:
-                  secretKeyRef:
-                    name: litellm-key-open-webui
-                    key: LITELLM_API_KEY
+              OPENAI_API_BASE_URL: https://ai.mistelinn.org/v1
 
               # SSO
               ENABLE_SIGNUP: "false"
