@@ -9,6 +9,7 @@ components:
 
 resources:
   - namespace.yaml
+  - agentgateway/ks.yaml
   - audiomuse-ai/ks.yaml
   - cliproxyapi/ks.yaml
   - litellm/ks.yaml

@@ -1,0 +1,46 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: agentgateway-crds
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      ref:
+        tag: v1.9.0
+      url: oci://ghcr.io/agentgateway/charts/agentgateway-crds
+  interval: 1h
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: agentgateway-controller
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      ref:
+        tag: v1.9.0
+      url: oci://ghcr.io/agentgateway/charts/agentgateway
+  dependsOn:
+    - name: agentgateway-crds
+  interval: 1h
+  values:
+    rbac:
+      gatewayNamespaces:
+        - ai-system
+    istio:
+      enabled: false
+    monitoring:
+      enabled: true
+    podSecurityContext:
+      runAsNonRoot: true
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        memory: 512Mi

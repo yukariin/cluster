@@ -1,0 +1,45 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/fluxcd.controlplane.io/resourceset_v1.json
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: agentgateway-cliproxy
+spec:
+  inputs:
+    - api: OpenAI
+      model: gpt-6-luna
+    - api: OpenAI
+      model: gpt-6.1-sol
+    - api: OpenAI
+      model: gpt-6.2-sol
+    - api: OpenAI
+      model: gpt-6.3-astra
+  resources:
+    - apiVersion: agentgateway.dev/v1alpha1
+      kind: AgentgatewayModel
+      metadata:
+        name: cliproxy-<< inputs.model | replace "." "-" >>
+        namespace: ai-system
+      spec:
+        baseURL: http://cliproxyapi.ai-system.svc.cluster.local:8317/v1
+        match:
+          model: cliproxy/<< inputs.model >>
+        parentRefs:
+          - group: gateway.networking.k8s.io
+            kind: HTTPRoute
+            name: agentgateway-llm
+            sectionName: models
+        policies:
+          auth:
+            secretRef:
+              name: agentgateway-cliproxy
+          health:
+            unhealthyCondition: response.code == 429 || response.code >= 500
+            eviction:
+              consecutiveFailures: 1
+              duration: 5m
+          finalTransformations:
+            - expression: "\"<< inputs.model >>\""
+              field: model
+        provider: << inputs.api >>
+  wait: true
