@@ -12,14 +12,8 @@ spec:
       kind: AgentgatewayParameters
       name: agentgateway
   listeners:
-    - name: llm
+    - name: http
       port: 4000
-      protocol: HTTP
-      allowedRoutes:
-        namespaces:
-          from: Same
-    - name: mcp
-      port: 4040
       protocol: HTTP
       allowedRoutes:
         namespaces:

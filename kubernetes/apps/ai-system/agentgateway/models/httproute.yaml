@@ -7,7 +7,7 @@ metadata:
 spec:
   parentRefs:
     - name: agentgateway
-      sectionName: llm
+      sectionName: http
   rules:
     - name: models
       backendRefs:

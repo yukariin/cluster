@@ -9,7 +9,7 @@ metadata:
 spec:
   parentRefs:
     - name: agentgateway
-      sectionName: mcp
+      sectionName: http
   rules:
     - backendRefs:
         - group: agentgateway.dev
