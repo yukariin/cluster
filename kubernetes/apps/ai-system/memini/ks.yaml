@@ -42,7 +42,6 @@ spec:
     - ../../../../components/postgres/app-template
   dependsOn:
     - name: memini-db
-    - name: qwen3-embedding
   interval: 1h
   path: kubernetes/apps/ai-system/memini/app
   prune: true
