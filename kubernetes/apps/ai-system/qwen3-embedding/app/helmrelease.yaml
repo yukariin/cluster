@@ -1,0 +1,124 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: qwen3-embedding
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  interval: 1h
+  timeout: 10m
+  values:
+    controllers:
+      embedder:
+        initContainers:
+          download-model:
+            image:
+              repository: curlimages/curl
+              tag: 8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+            env:
+              MODEL_URL: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/370f27d7550e0def9b39c1f16d3fbaa13aa67728/Qwen3-Embedding-0.6B-Q8_0.gguf
+              MODEL_SHA256: 06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439
+            command:
+              - /bin/sh
+              - -ec
+              - |
+                cd /models
+                curl -fsSL --retry 3 --connect-timeout 15 --max-time 180 --retry-max-time 240 -o model.gguf.part "$MODEL_URL"
+                printf '%s  %s\n' "$MODEL_SHA256" model.gguf.part | sha256sum -c
+                mv -f model.gguf.part model.gguf
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 100m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+        containers:
+          app:
+            image:
+              repository: ghcr.io/ggml-org/llama.cpp
+              tag: server-b13810@sha256:78a923e719db95803ffc5d1ab7f2c34e75eaebf12aad0d22e4eeb2ecc6d1c97c
+            args:
+              - --model
+              - /models/model.gguf
+              - --alias
+              - qwen3-embedding
+              - --host
+              - 0.0.0.0
+              - --port
+              - "8080"
+              - --embedding
+              - --pooling
+              - last
+              - --n-gpu-layers
+              - "0"
+              - --no-kv-offload
+              - --threads
+              - "4"
+              - --parallel
+              - "1"
+              - --ctx-size
+              - "4096"
+              - --batch-size
+              - "4096"
+              - --ubatch-size
+              - "4096"
+            probes:
+              readiness: &health
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: &port 8080
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+              liveness: *health
+              startup:
+                <<: *health
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 5
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+            securityContext: *securityContext
+            resources:
+              requests:
+                cpu: "1"
+                memory: 1Gi
+              limits:
+                cpu: "4"
+                memory: 3Gi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+    persistence:
+      models:
+        type: emptyDir
+        sizeLimit: 1Gi
+        advancedMounts:
+          embedder:
+            download-model:
+              - path: /models
+            app:
+              - path: /models
+                readOnly: true
+    service:
+      app:
+        ports:
+          http:
+            port: *port

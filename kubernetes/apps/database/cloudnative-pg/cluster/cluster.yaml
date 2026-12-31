@@ -20,6 +20,14 @@ spec:
     replicationTLSSecret: postgres-replication-cert
 
   postgresql:
+    extensions:
+      - name: vchord
+        image:
+          # Keep the PostgreSQL major and Memini's vchord SQL version in sync.
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-18
+    shared_preload_libraries:
+      - vchord
+
     parameters:
       # Connections
       max_connections: "100"

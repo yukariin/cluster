@@ -1,0 +1,96 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: memini
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      ref:
+        tag: v0.7.50
+      url: oci://ghcr.io/eleboucher/charts/memini
+  interval: 1h
+  values:
+    controllers:
+      main:
+        type: deployment
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          main:
+            image:
+              repository: ghcr.io/eleboucher/memini
+            env:
+              MEMINI_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: memini-secret
+                    key: MEMINI_API_KEY
+              MEMINI_BACKEND: postgres
+              MEMINI_CLIENT_DEFAULTS: "{\"namespace_scope\":\"owner_tree\"}"
+              MEMINI_EMBED_BASE_URL: http://qwen3-embedding.ai-system.svc:8080/v1
+              MEMINI_EMBED_CONTEXT_TOKENS: "4096"
+              MEMINI_EMBED_DIMS: "1024"
+              MEMINI_EMBED_DIMS_STRICT: "true"
+              MEMINI_EMBED_MAX_BATCH: "4"
+              MEMINI_EMBED_MAX_CONCURRENCY: "1"
+              MEMINI_EMBED_MODEL: qwen3-embedding
+              MEMINI_EMBED_QUERY_PREFIX: "Instruct: Given a user message, retrieve relevant past memories\nQuery: "
+              MEMINI_POSTGRES_DSN:
+                valueFrom:
+                  configMapKeyRef:
+                    name: memini-postgres
+                    key: url
+              MEMINI_RECALL_EMBED_TIMEOUT: 5s
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    route:
+      main:
+        enabled: true
+        hostnames:
+          - memini.mistelinn.org
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+        rules:
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /v1
+              - path:
+                  type: PathPrefix
+                  value: /mcp
+              - path:
+                  type: Exact
+                  value: /healthz
+              - path:
+                  type: Exact
+                  value: /readyz
+            backendRefs:
+              - identifier: main
+                port: http
+          - matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+            backendRefs:
+              - identifier: main
+                port: ui
+    serviceMonitor:
+      main:
+        enabled: true
+    grafanaDashboards:
+      enabled: true
+    prometheusRule:
+      enabled: true
+    persistence:
+      data:
+        enabled: false

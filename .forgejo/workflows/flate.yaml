@@ -53,54 +53,47 @@ jobs:
         run: flate test all --base ${{ forgejo.event.repository.default_branch }} --allow-missing-kinds Secret
 
       - name: Run flate diff
-        id: diff
         run: |-
-          diff=$(flate diff all --allow-missing-kinds Secret)
+          flate diff all --allow-missing-kinds Secret > "${RUNNER_TEMP}/flate.diff"
           echo "Changes:"
-          echo "${diff}"
-          {
-            echo 'diff<<EOF'
-            echo "${diff}"
-            echo 'EOF'
-          } >> "${FORGEJO_OUTPUT}"
+          cat "${RUNNER_TEMP}/flate.diff"
 
       - name: Add Comment
-        if: ${{ steps.diff.outputs.diff != '' }}
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
           PR_NUMBER: ${{ forgejo.event.pull_request.number }}
           MARKER: "<!-- sticky-comment: flate -->"
           HEADER: "Changes:"
-          DIFF_CONTENT: ${{ steps.diff.outputs.diff }}
         run: |-
-          DIFF_LENGTH=${#DIFF_CONTENT}
+          DIFF_FILE="${RUNNER_TEMP}/flate.diff"
+          [[ -s "${DIFF_FILE}" ]] || exit 0
+          DIFF_LENGTH=$(wc -c < "${DIFF_FILE}")
 
           if [[ ${DIFF_LENGTH} -gt 60000 ]]; then
-            RUN_URL="${{ forgejo.api_url }}/repos/${{ forgejo.repository }}/actions/runs/${{ forgejo.run_id }}"
-            BODY=$(printf $'%%s\n<details open>\n  <summary>%s (%%d chars — too large to post)</summary>\n\nDiff exceeds size limit. View the [workflow run](%%s) for full output.</details>' \
+            RUN_URL="/${{ forgejo.repository }}/actions/runs/${{ forgejo.run_number }}"
+            BODY=$(printf '%s\n\n%s (%d bytes). View the [workflow run](%s) for the full diff.' \
               "${MARKER}" "${HEADER}" "${DIFF_LENGTH}" "${RUN_URL}")
           else
-            BODY=$(printf $'%s\n<details open>\n  <summary>%s</summary>\n\n```diff\n%s\n```\n\n</details>' \
-              "${MARKER}" "${HEADER}" "${DIFF_CONTENT}")
+            BODY=$(printf '%s\n<details open>\n  <summary>%s</summary>\n\n```diff\n%s\n```\n\n</details>' \
+              "${MARKER}" "${HEADER}" "$(cat "${DIFF_FILE}")")
           fi
 
-          BODY_JSON=$(jq -Rs '{"body": .}' <<< "${BODY}")
-
-          COMMENT_ID=$(curl -s \
+          COMMENTS_URL="${{ forgejo.api_url }}/repos/${{ forgejo.repository }}/issues/${PR_NUMBER}/comments"
+          COMMENT_ID=$(curl --fail --silent --show-error \
             -H "Authorization: token ${GH_TOKEN}" \
-            "${{ forgejo.api_url }}/repos/${{ forgejo.repository }}/issues/${PR_NUMBER}/comments" \
-            | jq -r --arg marker "${MARKER}" '.[] | select(.body | startswith($marker)) | .id' | head -1)
+            "${COMMENTS_URL}" \
+            | jq -r --arg marker "${MARKER}" 'first(.[] | select(.body | startswith($marker)) | .id) // empty')
 
           if [[ -n "${COMMENT_ID}" ]]; then
-            curl -s -X PATCH \
-              -H "Authorization: token ${GH_TOKEN}" \
-              -H "Content-Type: application/json" \
-              "${{ forgejo.api_url }}/repos/${{ forgejo.repository }}/issues/comments/${COMMENT_ID}" \
-              -d "${BODY_JSON}"
+            METHOD=PATCH
+            COMMENT_URL="${{ forgejo.api_url }}/repos/${{ forgejo.repository }}/issues/comments/${COMMENT_ID}"
           else
-            curl -s -X POST \
+            METHOD=POST
+            COMMENT_URL="${COMMENTS_URL}"
+          fi
+          jq -Rs '{"body": .}' <<< "${BODY}" \
+            | curl --fail --silent --show-error --output /dev/null -X "${METHOD}" \
               -H "Authorization: token ${GH_TOKEN}" \
               -H "Content-Type: application/json" \
-              "${{ forgejo.api_url }}/repos/${{ forgejo.repository }}/issues/${PR_NUMBER}/comments" \
-              -d "${BODY_JSON}"
-          fi
+              "${COMMENT_URL}" --data-binary @-

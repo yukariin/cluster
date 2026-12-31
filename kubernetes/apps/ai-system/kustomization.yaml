@@ -11,6 +11,8 @@ resources:
   - namespace.yaml
   - audiomuse-ai/ks.yaml
   - litellm/ks.yaml
+  - memini/ks.yaml
   - open-webui/ks.yaml
+  - qwen3-embedding/ks.yaml
   - searxng/ks.yaml
   - sillytavern/ks.yaml
