@@ -45,15 +45,10 @@ spec:
               # LLM dedup
               MEMINI_DEDUP_INTERVAL: 168h
               MEMINI_DEDUP_LLM_MERGE: "true"
-              MEMINI_LLM_BASE_URL: http://cliproxyapi.ai-system.svc:8317/v1
+              MEMINI_LLM_BASE_URL: https://ai.mistelinn.org/v1
               MEMINI_LLM_EXTRA_BODY: "{\"reasoning_effort\":\"low\"}"
               MEMINI_LLM_MAX_TOKENS: "8192"
-              MEMINI_LLM_MODEL: gpt-6.2-sol
-              MEMINI_LLM_API_KEY:
-                valueFrom:
-                  secretKeyRef:
-                    name: memini-secret
-                    key: MEMINI_LLM_API_KEY
+              MEMINI_LLM_MODEL: cliproxy/gpt-6.2-sol
               # DB backend
               MEMINI_BACKEND: postgres
               MEMINI_POSTGRES_DSN:
@@ -61,11 +56,9 @@ spec:
                   configMapKeyRef:
                     name: memini-postgres
                     key: url
-              MEMINI_API_KEY:
-                valueFrom:
-                  secretKeyRef:
-                    name: memini-secret
-                    key: MEMINI_API_KEY
+            envFrom:
+              - secretRef:
+                  name: memini-secret
             resources:
               requests:
                 cpu: 25m
