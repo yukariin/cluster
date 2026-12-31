@@ -31,7 +31,7 @@ spec:
                     key: MEMINI_API_KEY
               MEMINI_BACKEND: postgres
               MEMINI_CLIENT_DEFAULTS: "{\"namespace_scope\":\"owner_tree\"}"
-              MEMINI_EMBED_BASE_URL: http://qwen3-embedding-llmkube.ai-system.svc:8080/v1
+              MEMINI_EMBED_BASE_URL: http://qwen3-embedding.ai-system.svc:8080/v1
               MEMINI_EMBED_CONTEXT_TOKENS: "4096"
               MEMINI_EMBED_DIMS: "1024"
               MEMINI_EMBED_DIMS_STRICT: "true"
