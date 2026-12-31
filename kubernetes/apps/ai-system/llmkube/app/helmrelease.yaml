@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: llmkube
+spec:
+  chart:
+    kind: OCIRepository
+    spec:
+      interval: 15m
+      ref:
+        tag: 0.11.5
+      url: oci://ghcr.io/home-operations/charts-mirror/llmkube
+  interval: 1h
+  values:
+    controllerManager:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 128Mi
+        limits:
+          memory: 256Mi
+
+    metrics:
+      secure: false
+
+    modelCache:
+      enabled: true
+      mode: perService
+      size: 4Gi
+      storageClass: miroir-local
+
+    namespace: ai-system
+
+    prometheus:
+      inferencePodMonitor:
+        enabled: true
+        additionalLabels: {}
+      serviceMonitor:
+        enabled: true
+        additionalLabels: {}

@@ -1,0 +1,52 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/inference.llmkube.dev/inferenceservice_v1alpha1.json
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: qwen3-embedding-llmkube
+spec:
+  batchSize: 2048
+  contextSize: 8192
+  endpoint:
+    port: 8080
+    type: ClusterIP
+  extraArgs:
+    - --alias
+    - qwen3-embedding
+    - --cache-ram
+    - "0"
+    - --load-mode
+    - none
+    - --metrics
+    - --threads
+    - "4"
+    - --poll
+    - "0"
+  image: ghcr.io/ggml-org/llama.cpp:server-b13810@sha256:78a923e719db95803ffc5d1ab7f2c34e75eaebf12aad0d22e4eeb2ecc6d1c97c
+  mode: embedding
+  modelCache:
+    persistence: Ephemeral
+  modelRef: qwen3-embedding
+  parallelSlots: 2
+  probeOverrides:
+    startup:
+      httpGet: &probe
+        path: /health
+        port: 8080
+      periodSeconds: 10
+      failureThreshold: 60
+    liveness:
+      httpGet: *probe
+      periodSeconds: 30
+      failureThreshold: 3
+    readiness:
+      httpGet: *probe
+      periodSeconds: 10
+      failureThreshold: 3
+  replicas: 1
+  resources:
+    cpu: "1"
+    ephemeralStorage: 4Gi
+    memory: 2Gi
+  runtime: llamacpp
+  uBatchSize: 512
