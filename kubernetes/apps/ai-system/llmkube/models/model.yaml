@@ -20,6 +20,15 @@ metadata:
 spec:
   format: gguf
   hardware:
-    accelerator: cpu
+    accelerator: vulkan
+    gpu:
+      enabled: true
+      count: 1
+      vendor: intel
+      runtime: vulkan
+      layers: 99
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: llmkube-models-gpu
   quantization: Q4_K_M
   source: https://huggingface.co/jolleyboy/gte-reranker-modernbert-base-GGUF/resolve/main/gte-reranker-modernbert-base-Q4_K_M.gguf
