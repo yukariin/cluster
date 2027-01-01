@@ -30,11 +30,7 @@ engines:
     disabled: false
   - name: arxiv
     disabled: false
-  # DuckDuckGo HTML and Startpage returned CAPTCHAs. Brave returned HTTP 429.
-  - name: duckduckgo
-    disabled: true
-  - name: duckduckgo web
-    disabled: false
+  # Startpage: Anubis proof-of-work challenge. Brave: HTTP 429 (verified 2027-01-01).
   - name: brave
     disabled: true
   - name: startpage
