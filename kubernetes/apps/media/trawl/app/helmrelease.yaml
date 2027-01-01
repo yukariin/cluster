@@ -21,6 +21,10 @@ spec:
             env:
               PORT: &port 8191
               REDIS_URL: redis://trawl-dragonfly:6379/0
+              # MCP scraping tool endpoint at /mcp (Streamable HTTP). Private
+              # network only; reached through agentgateway, which enforces API
+              # key auth at the gateway listener.
+              MCP_ENABLED: "true"
             probes:
               liveness: &probes
                 enabled: true
