@@ -59,6 +59,19 @@ spec:
         spec:
           containers:
             - name: grafana
+              env:
+                # Keep the pod template stable while operator v5.26.0 switches
+                # plugin variables as Grafana health checks fail and recover.
+                # Remove after upgrading to a release with grafana-operator #3064.
+                # POD_IP anchors the variable order during the strategic merge.
+                - name: POD_IP
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: status.podIP
+                - name: GF_INSTALL_PLUGINS
+                  value: ""
+                - name: GF_PLUGINS_PREINSTALL_SYNC
+                  value: ""
               envFrom:
                 - secretRef:
                     name: grafana-secret
