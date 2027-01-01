@@ -30,5 +30,5 @@ spec:
       resourceClaims:
         - name: gpu
           resourceClaimTemplateName: llmkube-models-gpu
-  quantization: Q4_K_M
-  source: https://huggingface.co/jolleyboy/gte-reranker-modernbert-base-GGUF/resolve/main/gte-reranker-modernbert-base-Q4_K_M.gguf
+  quantization: Q8_0
+  source: https://huggingface.co/jolleyboy/gte-reranker-modernbert-base-GGUF/resolve/main/gte-reranker-modernbert-base-Q8_0.gguf
