@@ -129,4 +129,13 @@ spec:
             SecRule REQUEST_FILENAME "@rx \A/hook/[0-9a-f]{64}\z"
             "t:none,ctl:requestBodyAccess=Off"
 
+          # --- Jellyseerr ---
+
+          # Coraza flattens JSON keys with dots ("json.<key>"), so keys like "profileId"
+          # on /api/v1/request become "json.profileId" and match ".profile" in 930120
+          # (OS File Access Attempt) on ARGS_NAMES while leaving ARGS values inspected.
+          - >-
+            SecRule REQUEST_HEADERS:Host "@rx (?i)^requests\.mistelinn\.org(?::\d+)?$"
+            "id:10012,phase:1,pass,t:none,nolog,ctl:ruleRemoveTargetById=930120;ARGS_NAMES"
+
           - Include @owasp_crs/*.conf
