@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/agentgateway.dev/agentgatewaypolicy_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: agentgateway-mcp
+spec:
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      matchLabels:
+        agentgateway.dev/route: mcp
+  traffic:
+    rateLimit:
+      conditional:
+        # Tool calls per user_id per tool, to stop repeated tool-call loops.
+        - condition: mcp.methodName == "tools/call"
+          policy:
+            local:
+              - key: apiKey.user_id + "/" + mcp.tool.name
+                requests: 30
+                unit: Minutes

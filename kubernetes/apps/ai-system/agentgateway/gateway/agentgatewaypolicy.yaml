@@ -15,3 +15,9 @@ spec:
       secretSelector:
         matchLabels:
           agentgateway.dev/api-key: llm
+    rateLimit:
+      local:
+        # Token budget per user_id, to cap runaway agent loops.
+        - key: apiKey.user_id
+          tokens: 2000000
+          unit: Minutes
