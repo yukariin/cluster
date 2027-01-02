@@ -17,11 +17,21 @@ server:
   limiter: true
   public_instance: false
 
+outgoing:
+  # google cse cold-token chain measured ~2.5s worst case (2027-01-02);
+  # 3.0s default left no margin.
+  request_timeout: 5.0
+  max_request_timeout: 8.0
+
 engines:
+  # Spread general queries across engines that tolerate residential IPs
   - name: bing
     disabled: false
   - name: mwmbl
     disabled: false
+  - name: yahoo
+    disabled: false
+  # Additional engines
   - name: stackoverflow
     disabled: false
   - name: hackernews
